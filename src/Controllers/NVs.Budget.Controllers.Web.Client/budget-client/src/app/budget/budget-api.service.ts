@@ -53,7 +53,8 @@ export class BudgetApiService {
     );
   }
 
-  private reloadBudgets(): void {
+  /** Re-fetches the budgets list, e.g. after a failed load. */
+  reloadBudgets(): void {
     this.budgetsResource.reload();
   }
 

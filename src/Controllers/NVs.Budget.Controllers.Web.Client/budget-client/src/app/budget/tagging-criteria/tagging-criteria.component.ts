@@ -33,7 +33,12 @@ export class TaggingCriteriaComponent {
 
   protected readonly budget = computed(() => this.api.budgets().find(b => b.id === this.budgetId()) ?? null);
   protected readonly loading = computed(() => this.api.budgetsLoading() && !this.budget());
-  protected readonly notFound = computed(() => !this.loading() && !this.budget());
+  protected readonly loadFailed = computed(() => !this.loading() && !this.budget() && !!this.api.budgetsError());
+  protected readonly notFound = computed(() => !this.loading() && !this.budget() && !this.loadFailed());
+
+  protected retryLoad(): void {
+    this.api.reloadBudgets();
+  }
   protected readonly saving = signal(false);
 
   protected form: FormGroup = this.fb.group({ criteria: this.fb.array([]) });
@@ -58,10 +63,12 @@ export class TaggingCriteriaComponent {
       tag: ['', Validators.required],
       condition: ['', Validators.required]
     }));
+    this.rows.markAsDirty();
   }
 
   protected removeRow(index: number): void {
     this.rows.removeAt(index);
+    this.rows.markAsDirty();
   }
 
   protected resetRows(criteria: TaggingCriterionResponse[] | undefined): void {

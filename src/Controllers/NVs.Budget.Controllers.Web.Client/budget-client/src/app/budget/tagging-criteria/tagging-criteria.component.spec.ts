@@ -37,6 +37,8 @@ describe('TaggingCriteriaComponent', () => {
           useValue: {
             budgets: budgets.asReadonly(),
             budgetsLoading: signal(false),
+            budgetsError: signal(null),
+            reloadBudgets: () => {},
             updateTaggingCriteria: () => of(void 0)
           }
         }
@@ -97,6 +99,20 @@ describe('TaggingCriteriaComponent', () => {
     conditionInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
+    expect(saveButton.disabled).toBe(false);
+  });
+
+  it('should enable save after removing a row without other changes', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const saveButton = Array.from(element.querySelectorAll('button'))
+      .find(b => b.textContent?.trim() === 'Save') as HTMLButtonElement;
+    expect(saveButton.disabled).toBe(true);
+
+    const removeButton = element.querySelector('tbody button') as HTMLButtonElement;
+    removeButton.click();
+    fixture.detectChanges();
+
+    expect(element.querySelectorAll('tbody tr').length).toBe(1);
     expect(saveButton.disabled).toBe(false);
   });
 });

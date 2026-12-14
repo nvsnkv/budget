@@ -41,12 +41,23 @@ export class LogbookCriteriaComponent {
 
   protected readonly budget = computed(() => this.api.budgets().find(b => b.id === this.budgetId()) ?? null);
   protected readonly loading = computed(() => this.api.budgetsLoading() && !this.budget());
-  protected readonly notFound = computed(() => !this.loading() && !this.budget());
+  protected readonly loadFailed = computed(() => !this.loading() && !this.budget() && !!this.api.budgetsError());
+  protected readonly notFound = computed(() => !this.loading() && !this.budget() && !this.loadFailed());
+
+  protected retryLoad(): void {
+    this.api.reloadBudgets();
+  }
   protected readonly saving = signal(false);
   protected readonly isEditMode = signal(false);
 
   protected readonly selectedLogbookCriteriaIndex = signal(0);
-  protected selectedReadOnlyLogbookCriteriaDescription = '';
+  protected readonly selectedReadOnlyLogbookCriteriaDescription = signal('');
+
+  /** Description shown in the read-mode selector: the user's pick, or the first criterion. */
+  protected readonly displayedReadOnlyLogbookCriteriaDescription = computed(() => {
+    const criteria = this.budget()?.logbookCriteria ?? [];
+    return this.selectedReadOnlyLogbookCriteriaDescription() || criteria[0]?.description || '';
+  });
 
   // LogbookCriteria type options
   protected readonly tagBasedCriterionTypes = ['Including', 'Excluding', 'OneOf'];
@@ -263,7 +274,7 @@ export class LogbookCriteriaComponent {
       return null;
     }
 
-    return criteria.find(c => c.description === this.selectedReadOnlyLogbookCriteriaDescription)
+    return criteria.find(c => c.description === this.selectedReadOnlyLogbookCriteriaDescription())
       ?? criteria[0];
   }
 

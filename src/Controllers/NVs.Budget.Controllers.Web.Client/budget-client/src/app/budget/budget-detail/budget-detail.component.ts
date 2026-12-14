@@ -35,7 +35,12 @@ export class BudgetDetailComponent {
 
   protected readonly budget = computed(() => this.api.budgets().find(b => b.id === this.budgetId()) ?? null);
   protected readonly loading = computed(() => this.api.budgetsLoading() && !this.budget());
-  protected readonly notFound = computed(() => !this.loading() && !this.budget());
+  protected readonly loadFailed = computed(() => !this.loading() && !this.budget() && !!this.api.budgetsError());
+  protected readonly notFound = computed(() => !this.loading() && !this.budget() && !this.loadFailed());
+
+  protected retryLoad(): void {
+    this.api.reloadBudgets();
+  }
 
   protected readonly isLoading = signal(false);
   protected readonly isNameEditMode = signal(false);
@@ -46,7 +51,13 @@ export class BudgetDetailComponent {
   protected nameForm: FormGroup | null = null;
 
   protected selectedYamlScope: 'full' | 'tagging' | 'transfer' | 'logbook' = 'full';
-  protected selectedYamlLogbookName = '';
+  protected readonly selectedYamlLogbookName = signal('');
+
+  /** Logbook criterion YAML actions apply to: the user's pick, or the first criterion. */
+  protected readonly effectiveYamlLogbookName = computed(() => {
+    const criteria = this.budget()?.logbookCriteria ?? [];
+    return this.selectedYamlLogbookName() || criteria[0]?.description || '';
+  });
 
   constructor() {
     this.api.getOwners().subscribe({
@@ -169,7 +180,7 @@ export class BudgetDetailComponent {
     if (!budget) {
       return;
     }
-    if (this.selectedYamlScope === 'logbook' && !this.getSelectedYamlLogbookName()) {
+    if (this.selectedYamlScope === 'logbook' && !this.effectiveYamlLogbookName()) {
       this.notifications.showError('Please select a logbook criteria to export.');
       return;
     }
@@ -179,7 +190,7 @@ export class BudgetDetailComponent {
       : this.selectedYamlScope === 'transfer'
         ? this.api.downloadTransferCriteriaYaml(budget.id)
         : this.selectedYamlScope === 'logbook'
-          ? this.api.downloadLogbookCriterionYaml(budget.id, this.getSelectedYamlLogbookName())
+          ? this.api.downloadLogbookCriterionYaml(budget.id, this.effectiveYamlLogbookName())
           : this.api.downloadBudgetYaml(budget.id);
 
     download$.subscribe({
@@ -204,7 +215,7 @@ export class BudgetDetailComponent {
     if (!budget) {
       return;
     }
-    if (this.selectedYamlScope === 'logbook' && !this.getSelectedYamlLogbookName()) {
+    if (this.selectedYamlScope === 'logbook' && !this.effectiveYamlLogbookName()) {
       this.notifications.showError('Please select a logbook criteria to import.');
       return;
     }
@@ -232,7 +243,7 @@ export class BudgetDetailComponent {
           : this.selectedYamlScope === 'transfer'
             ? this.api.uploadTransferCriteriaYaml(budget.id, yamlContent)
             : this.selectedYamlScope === 'logbook'
-              ? this.api.uploadLogbookCriterionYaml(budget.id, this.getSelectedYamlLogbookName(), yamlContent)
+              ? this.api.uploadLogbookCriterionYaml(budget.id, this.effectiveYamlLogbookName(), yamlContent)
               : this.api.uploadBudgetYaml(budget.id, yamlContent);
 
         upload$.subscribe({
@@ -279,15 +290,6 @@ export class BudgetDetailComponent {
     }
   }
 
-  private getSelectedYamlLogbookName(): string {
-    const selected = this.selectedYamlLogbookName.trim();
-    if (selected.length > 0) {
-      return selected;
-    }
-
-    return this.budget()?.logbookCriteria?.[0]?.description ?? '';
-  }
-
   private getYamlFilename(): string {
     const budget = this.budget();
     if (!budget) {
@@ -303,7 +305,7 @@ export class BudgetDetailComponent {
     }
 
     if (this.selectedYamlScope === 'logbook') {
-      const name = this.getSelectedYamlLogbookName().replace(/\s+/g, '-').toLowerCase();
+      const name = this.effectiveYamlLogbookName().replace(/\s+/g, '-').toLowerCase();
       return `budget-${budget.name}-logbook-${name || 'criteria'}.yaml`;
     }
 

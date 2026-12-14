@@ -34,6 +34,8 @@ describe('BudgetDetailComponent', () => {
           useValue: {
             budgets: budgets.asReadonly(),
             budgetsLoading: signal(false),
+            budgetsError: signal(null),
+            reloadBudgets: () => {},
             getOwners: () => of([]),
             updateBudget: () => of(void 0),
             removeBudget: () => of(void 0),

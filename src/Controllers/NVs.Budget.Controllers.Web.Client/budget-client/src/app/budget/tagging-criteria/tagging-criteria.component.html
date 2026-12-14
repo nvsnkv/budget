@@ -3,6 +3,13 @@
     <tui-loader [loading]="true">
       <div class="loading-placeholder">Loading budget...</div>
     </tui-loader>
+  } @else if (loadFailed()) {
+    <div class="screen-card">
+      <div class="loading-placeholder">Failed to load budget.</div>
+      <div class="retry-actions">
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">Retry</button>
+      </div>
+    </div>
   } @else if (notFound()) {
     <div class="screen-card">
       <div class="loading-placeholder">Budget not found or access denied.</div>

@@ -43,6 +43,8 @@ describe('LogbookCriteriaComponent', () => {
           useValue: {
             budgets: budgets.asReadonly(),
             budgetsLoading: signal(false),
+            budgetsError: signal(null),
+            reloadBudgets: () => {},
             updateBudget: () => of(void 0)
           }
         }

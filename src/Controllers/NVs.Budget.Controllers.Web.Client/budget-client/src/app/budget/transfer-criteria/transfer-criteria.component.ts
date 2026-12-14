@@ -31,7 +31,12 @@ export class TransferCriteriaComponent {
 
   protected readonly budget = computed(() => this.api.budgets().find(b => b.id === this.budgetId()) ?? null);
   protected readonly loading = computed(() => this.api.budgetsLoading() && !this.budget());
-  protected readonly notFound = computed(() => !this.loading() && !this.budget());
+  protected readonly loadFailed = computed(() => !this.loading() && !this.budget() && !!this.api.budgetsError());
+  protected readonly notFound = computed(() => !this.loading() && !this.budget() && !this.loadFailed());
+
+  protected retryLoad(): void {
+    this.api.reloadBudgets();
+  }
   protected readonly saving = signal(false);
   protected readonly isEditMode = signal(false);
 

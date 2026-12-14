@@ -36,6 +36,8 @@ describe('TransferCriteriaComponent', () => {
           useValue: {
             budgets: budgets.asReadonly(),
             budgetsLoading: signal(false),
+            budgetsError: signal(null),
+            reloadBudgets: () => {},
             updateTransferCriteria: () => of(void 0)
           }
         }
