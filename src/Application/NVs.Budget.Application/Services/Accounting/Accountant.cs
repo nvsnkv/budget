@@ -147,27 +147,34 @@ internal class Accountant(
         return result;
     }
 
-    public async Task<TransfersList> GetTransfers(DateTime from, DateTime till, TrackedBudget budget, CancellationToken ct)
+    public async Task<TransfersList> GetTransfers(DateTime from, DateTime till, TrackedBudget budget, DetectionAccuracy? accuracy, CancellationToken ct)
     {
         var registered = transfersRepository.Get(
-            t => t.StartedAt>=from || t.CompletedAt<=till, ct);
+            t => t.StartedAt >= from && t.CompletedAt <= till
+                 && t.Source.Budget.Id == budget.Id && t.Sink.Budget.Id == budget.Id, ct);
         var result = new TransfersList();
 
         await foreach (var transfer in registered.OrderByDescending(t => t.StartedAt).WithCancellation(ct))
         {
             result.Add(transfer);
         }
-        
+
         var operations = streamingOperationRepository.Get(
-            o => o.Timestamp >= from && o.Timestamp <= till && o.Tags.All(t => t.Value != TransferTags.Transfer.Value), ct
+            o => o.Timestamp >= from && o.Timestamp <= till && o.Budget.Id == budget.Id
+                 && o.Tags.All(t => t.Value != TransferTags.Transfer.Value), ct
             ).OrderByDescending(t => t.Timestamp);
         await foreach(var transfer in GetTransfers(operations, budget, null,  ct))
         {
+            if (accuracy is not null && transfer.Accuracy < accuracy)
+            {
+                continue;
+            }
+
             result.Add(new UnregisteredTransfer(
-                (TrackedOperation)transfer.Source, 
-                (TrackedOperation)transfer.Sink, 
-                transfer.Fee, 
-                transfer.Comment, 
+                (TrackedOperation)transfer.Source,
+                (TrackedOperation)transfer.Sink,
+                transfer.Fee,
+                transfer.Comment,
                 transfer.Accuracy)
             );
         }
