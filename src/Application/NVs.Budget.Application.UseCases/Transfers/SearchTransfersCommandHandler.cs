@@ -8,5 +8,5 @@ namespace NVs.Budget.Application.UseCases.Transfers;
 
 internal class SearchTransfersCommandHandler(IAccountant accountant) : IRequestHandler<SearchTransfersCommand, TransfersList>
 {
-    public Task<TransfersList> Handle(SearchTransfersCommand request, CancellationToken cancellationToken) =>  accountant.GetTransfers(request.From, request.Till, request.Budget, cancellationToken);
+    public Task<TransfersList> Handle(SearchTransfersCommand request, CancellationToken cancellationToken) =>  accountant.GetTransfers(request.From, request.Till, request.Budget, request.Accuracy, cancellationToken);
 }

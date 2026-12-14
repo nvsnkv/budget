@@ -218,9 +218,10 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         var sink = ToOperation(stored.Sink);
         var fee = ToMoney(stored.Fee);
 
+        // recorded transfers are always confirmed by the user, hence reported as exact
         return fee.Amount == 0 && source.Amount.HasSameCurrencyAs(sink.Amount)
-            ? new TrackedTransfer(source, sink, stored.Comment)
-            : new TrackedTransfer(source, sink, fee, stored.Comment);
+            ? new TrackedTransfer(source, sink, stored.Comment) { Accuracy = DetectionAccuracy.Exact }
+            : new TrackedTransfer(source, sink, fee, stored.Comment) { Accuracy = DetectionAccuracy.Exact };
     }
 
     public StoredRate ToStored(ExchangeRate rate) => new(

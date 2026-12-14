@@ -70,7 +70,9 @@ internal class TransfersRepository(PersistenceMapper mapper, BudgetContext conte
             {
                 Fee = mapper.ToStored(transfer.Fee),
                 Source = source,
-                Sink = sink
+                Sink = sink,
+                StartedAt = transfer.StartedAt.ToUniversalTime(),
+                CompletedAt = transfer.CompletedAt.ToUniversalTime()
             });
 
             results.Add(Result.Ok());

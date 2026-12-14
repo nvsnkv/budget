@@ -11,7 +11,7 @@ public interface IAccountant
     Task<ImportResult> ImportOperations(IAsyncEnumerable<UnregisteredOperation> unregistered, TrackedBudget budget, ImportOptions options, CancellationToken ct);
     Task<UpdateResult> Update(IAsyncEnumerable<TrackedOperation> operations, TrackedBudget budget, UpdateOptions options, CancellationToken ct);
     Task<Result> Remove(Expression<Func<TrackedOperation, bool>> criteria, CancellationToken ct);
-    Task<TransfersList> GetTransfers(DateTime from, DateTime till, TrackedBudget budget, CancellationToken ct);
+    Task<TransfersList> GetTransfers(DateTime from, DateTime till, TrackedBudget budget, DetectionAccuracy? accuracy, CancellationToken ct);
     Task<Result> RegisterTransfers(IAsyncEnumerable<UnregisteredTransfer> transfers, CancellationToken ct);
     Task<Result> RemoveTransfers(IAsyncEnumerable<TrackedTransfer> transfers, CancellationToken ct);
 }
