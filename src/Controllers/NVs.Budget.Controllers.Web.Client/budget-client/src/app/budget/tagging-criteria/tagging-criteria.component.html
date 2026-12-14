@@ -1,0 +1,106 @@
+<div class="screen-container">
+  @if (loading()) {
+    <tui-loader [loading]="true">
+      <div class="loading-placeholder">Loading budget...</div>
+    </tui-loader>
+  } @else if (notFound()) {
+    <div class="screen-card">
+      <div class="loading-placeholder">Budget not found or access denied.</div>
+    </div>
+  } @else {
+    <tui-loader [overlay]="true" [loading]="saving()">
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-title">
+            <h2 tuiTitle size="l">Tagging Criteria</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — rules that assign tags to operations</p>
+          </div>
+          <div class="header-actions">
+            <button
+              tuiButton
+              type="button"
+              appearance="secondary"
+              size="m"
+              (click)="addRow()">
+              + Add Criterion
+            </button>
+            <button
+              tuiButton
+              type="button"
+              appearance="flat"
+              size="m"
+              [disabled]="!form.dirty || saving()"
+              (click)="discardChanges()">
+              Discard Changes
+            </button>
+            <button
+              tuiButton
+              type="button"
+              appearance="primary"
+              size="m"
+              [disabled]="form.invalid || !form.dirty || saving()"
+              (click)="save()">
+              Save
+            </button>
+          </div>
+        </div>
+
+        @if (rows.length === 0) {
+          <div class="empty-state">
+            No tagging criteria configured yet. Add the first criterion to start tagging operations automatically.
+          </div>
+        } @else {
+          <form [formGroup]="form">
+            <div class="table-wrap">
+              <table class="criteria-table">
+                <thead>
+                  <tr>
+                    <th class="col-tag">Tag</th>
+                    <th class="col-condition">Condition</th>
+                    <th class="col-actions"></th>
+                  </tr>
+                </thead>
+                <tbody formArrayName="criteria">
+                  @for (row of rows.controls; track $index; let i = $index) {
+                    <tr [formGroupName]="i" [class.invalid-row]="row.invalid && row.touched">
+                      <td class="col-tag">
+                        <input
+                          class="cell-input tag-input"
+                          type="text"
+                          formControlName="tag"
+                          placeholder="e.g. groceries"
+                          title="Tag expression assigned to matching operations" />
+                      </td>
+                      <td class="col-condition">
+                        <textarea
+                          class="cell-input condition-input"
+                          formControlName="condition"
+                          rows="2"
+                          placeholder="e.g. o => o.Description.Contains('Supermarket')"
+                          title="Condition expression: when it holds, the tag is assigned"></textarea>
+                      </td>
+                      <td class="col-actions">
+                        <button
+                          tuiButton
+                          type="button"
+                          appearance="destructive"
+                          size="xs"
+                          [attr.aria-label]="'Remove criterion ' + (i + 1)"
+                          (click)="removeRow(i)">
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </form>
+          @if (form.dirty) {
+            <p class="unsaved-hint">You have unsaved changes.</p>
+          }
+        }
+      </div>
+    </tui-loader>
+  }
+</div>

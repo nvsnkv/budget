@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 import { NewBudgetComponent } from './budget/new-budget/new-budget.component';
 import { BudgetDetailComponent } from './budget/budget-detail/budget-detail.component';
+import { TaggingCriteriaComponent } from './budget/tagging-criteria/tagging-criteria.component';
+import { TransferCriteriaComponent } from './budget/transfer-criteria/transfer-criteria.component';
+import { LogbookCriteriaComponent } from './budget/logbook-criteria/logbook-criteria.component';
 import { ReadingSettingsComponent } from './budget/reading-settings/reading-settings.component';
 import { ImportOperationsComponent } from './operations/import-operations/import-operations.component';
 import { OperationsListComponent } from './operations/operations-list/operations-list.component';
@@ -27,6 +30,9 @@ export const routes: Routes = [
     { path: 'budget/:budgetId/transfers', component: TransfersListComponent },
     { path: 'budget/:budgetId/operations', component: OperationsListComponent },
     { path: 'budget/:budgetId/details', component: BudgetDetailComponent },
+    { path: 'budget/:budgetId/details/tagging', component: TaggingCriteriaComponent },
+    { path: 'budget/:budgetId/details/transfers', component: TransferCriteriaComponent },
+    { path: 'budget/:budgetId/details/logbook', component: LogbookCriteriaComponent },
     { path: 'budget/:budgetId/reading-settings', component: ReadingSettingsComponent },
     { path: 'budget/:budgetId', redirectTo: 'budget/:budgetId/operations', pathMatch: 'full' },
     { path: '', component: IndexComponent }

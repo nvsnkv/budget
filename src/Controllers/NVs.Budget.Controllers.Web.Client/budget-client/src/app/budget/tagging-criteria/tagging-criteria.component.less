@@ -1,0 +1,108 @@
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--tui-border-normal);
+}
+
+.criteria-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tui-background-base);
+
+  thead {
+    background: var(--tui-background-neutral-1);
+
+    tr {
+      border-bottom: 2px solid var(--tui-border-normal);
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--tui-text-secondary);
+      border-right: 1px solid var(--tui-border-normal);
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid var(--tui-border-normal);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &.invalid-row {
+        background: var(--tui-status-negative-pale, rgba(213, 45, 63, 0.1));
+      }
+    }
+
+    td {
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+      vertical-align: top;
+      border-right: 1px solid var(--tui-border-normal);
+
+      &:last-child {
+        border-right: none;
+        padding-right: 1rem;
+      }
+    }
+  }
+}
+
+.col-tag {
+  width: 260px;
+  min-width: 200px;
+}
+
+.col-condition {
+  width: auto;
+  min-width: 320px;
+}
+
+.col-actions {
+  width: 110px;
+  text-align: right;
+}
+
+.cell-input {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  font-family: 'Courier New', monospace;
+  color: var(--tui-text-primary);
+  background: var(--tui-background-base);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 6px;
+  transition: border-color 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--tui-border-focus);
+    box-shadow: 0 0 0 3px var(--tui-background-accent-1);
+  }
+
+  &::placeholder {
+    color: var(--tui-text-tertiary);
+    font-family: inherit;
+  }
+}
+
+.condition-input {
+  resize: vertical;
+  min-height: 3.5rem;
+  line-height: 1.4;
+}
+
+.unsaved-hint {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--tui-text-secondary);
+  font-style: italic;
+}

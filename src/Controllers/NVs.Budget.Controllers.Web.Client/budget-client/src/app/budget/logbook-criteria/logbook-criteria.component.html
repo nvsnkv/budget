@@ -1,0 +1,309 @@
+<div class="screen-container">
+  @if (loading()) {
+    <tui-loader [loading]="true">
+      <div class="loading-placeholder">Loading budget...</div>
+    </tui-loader>
+  } @else if (notFound()) {
+    <div class="screen-card">
+      <div class="loading-placeholder">Budget not found or access denied.</div>
+    </div>
+  } @else {
+    <tui-loader [overlay]="true" [loading]="saving()">
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-title">
+            <h2 tuiTitle size="l">Logbook Criteria</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — rules that build month-to-month expense aggregation</p>
+          </div>
+          <div class="header-actions">
+            @if (isEditMode()) {
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="m"
+                (click)="addLogbookCriteria()">
+                + Add Criteria
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="destructive"
+                size="m"
+                (click)="removeLogbookCriteria(selectedLogbookCriteriaIndex())">
+                Remove Selected
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="primary"
+                size="m"
+                [disabled]="form.invalid || saving()"
+                (click)="save()">
+                Save
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="flat"
+                size="m"
+                [disabled]="saving()"
+                (click)="cancelEdit()">
+                Cancel
+              </button>
+            } @else {
+              <button
+                tuiButton
+                type="button"
+                appearance="primary"
+                size="m"
+                (click)="startEdit()">
+                Edit Criteria
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (isEditMode()) {
+          <form [formGroup]="form">
+            @if (logbookCriteriaCollection.errors?.['duplicateLogbookCriteriaNames']) {
+              <div class="validation-error">LogbookCriteria names must be unique.</div>
+            }
+
+            <div class="select-field criteria-selector">
+              <label class="select-label">Selected Criteria</label>
+              <select class="tui-select"
+                      [ngModel]="selectedLogbookCriteriaIndex()"
+                      (ngModelChange)="setSelectedLogbookCriteriaIndex($event)"
+                      [ngModelOptions]="{standalone: true}">
+                @for (criterion of logbookCriteriaCollection.controls; track $index; let idx = $index) {
+                  <option [ngValue]="idx">
+                    {{ criterion.get('description')?.value || ('Criteria ' + (idx + 1)) }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <ng-container *ngTemplateOutlet="editorNode; context: { $implicit: selectedCriteria }" />
+          </form>
+        } @else {
+          @if ((budget()!.logbookCriteria ?? []).length === 0) {
+            <div class="empty-state">
+              No logbook criteria configured. Edit criteria to define how operations are aggregated.
+            </div>
+          } @else {
+            <div class="select-field criteria-selector">
+              <label class="select-label">Display Criteria</label>
+              <select class="tui-select"
+                      [(ngModel)]="selectedReadOnlyLogbookCriteriaDescription"
+                      [ngModelOptions]="{standalone: true}">
+                @for (criterion of budget()!.logbookCriteria; track criterion.description) {
+                  <option [value]="criterion.description">{{ criterion.description }}</option>
+                }
+              </select>
+            </div>
+            @if (getSelectedReadOnlyLogbookCriteria(); as selectedCriteria) {
+              <ng-container *ngTemplateOutlet="displayNode; context: { $implicit: selectedCriteria, level: 0 }" />
+            }
+          }
+        }
+      </div>
+    </tui-loader>
+  }
+</div>
+
+<!-- Recursive editor for a single logbook criterion (any nesting depth) -->
+<ng-template #editorNode let-group>
+  <div class="logbook-node" [formGroup]="$any(group)">
+    <tui-textfield>
+      <label tuiLabel>Description</label>
+      <input tuiInput formControlName="description" type="text" placeholder="Criteria description" />
+    </tui-textfield>
+
+    <div class="radio-group">
+      <label class="radio-label">Criteria Type:</label>
+      <div class="radio-options">
+        <label class="radio-option">
+          <input type="radio" formControlName="criteriaType" value="group" />
+          Group
+        </label>
+        <label class="radio-option">
+          <input type="radio" formControlName="criteriaType" value="tag-based" />
+          Tag-Based
+        </label>
+        <label class="radio-option">
+          <input type="radio" formControlName="criteriaType" value="criteria-based" />
+          Criteria-Based (expression)
+        </label>
+      </div>
+    </div>
+
+    <!-- IsUniversal checkbox for groups -->
+    @if ($any(group).get('criteriaType')?.value === 'group') {
+      <div class="checkbox-field">
+        <label>
+          <input type="checkbox" formControlName="isUniversal" />
+          Universal (matches all operations)
+        </label>
+      </div>
+    }
+
+    <!-- Tag-Based Fields -->
+    @if ($any(group).get('criteriaType')?.value === 'tag-based') {
+      <div class="select-field">
+        <label class="select-label">Type</label>
+        <select class="tui-select" formControlName="type">
+          <option value="">Select type...</option>
+          @for (typeOption of tagBasedCriterionTypes; track typeOption) {
+            <option [value]="typeOption">{{ typeOption }}</option>
+          }
+        </select>
+      </div>
+
+      <tui-textfield>
+        <label tuiLabel>Tags (comma-separated)</label>
+        <input tuiInput formControlName="tags" type="text" placeholder="Tag1, Tag2, Tag3" />
+      </tui-textfield>
+    }
+
+    <!-- Criteria-Based Fields -->
+    @if ($any(group).get('criteriaType')?.value === 'criteria-based') {
+      <tui-textfield>
+        <label tuiLabel>Criteria Expression</label>
+        <textarea tuiTextarea formControlName="criteria" rows="3" placeholder="e.g., o => o.Amount.Amount > 0"></textarea>
+      </tui-textfield>
+    }
+
+    <!-- Precondition -->
+    <tui-textfield>
+      <label tuiLabel>Precondition Expression (Optional)</label>
+      <textarea tuiTextarea formControlName="precondition" rows="2" placeholder="e.g., o => o.Amount.Amount > 0"></textarea>
+    </tui-textfield>
+
+    <!-- Substitution -->
+    @if ($any(group).get('criteriaType')?.value === 'group' && !$any(group).get('isUniversal')?.value) {
+      <tui-textfield>
+        <label tuiLabel>Substitution Expression (Optional)</label>
+        <textarea tuiTextarea formControlName="substitution" rows="2" placeholder="e.g., o => o.Description"></textarea>
+      </tui-textfield>
+    }
+
+    <!-- Subcriteria (recursive) -->
+    <div class="subcriteria-section">
+      <div class="subcriteria-header">
+        <h4 tuiTitle size="s">Subcriteria</h4>
+        <button
+          tuiButton
+          type="button"
+          appearance="flat"
+          size="s"
+          (click)="addSubcriterion($any(group))">
+          + Add Subcriterion
+        </button>
+      </div>
+
+      @for (subcriterion of getSubcriteria($any(group)).controls; track $index; let idx = $index) {
+        <div class="subcriterion-card">
+          <div class="subcriterion-header">
+            <span>{{ $any(subcriterion).get('description')?.value || ('Subcriterion ' + (idx + 1)) }}</span>
+            <div class="subcriterion-actions">
+              <button
+                tuiButton
+                type="button"
+                appearance="flat"
+                size="xs"
+                [disabled]="!canMoveSubcriterion($any(group), idx, -1)"
+                (click)="moveSubcriterion($any(group), idx, -1)">
+                Move Up
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="flat"
+                size="xs"
+                [disabled]="!canMoveSubcriterion($any(group), idx, 1)"
+                (click)="moveSubcriterion($any(group), idx, 1)">
+                Move Down
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="flat"
+                size="xs"
+                (click)="removeSubcriterion($any(group), idx)">
+                Remove
+              </button>
+            </div>
+          </div>
+
+          <ng-container *ngTemplateOutlet="editorNode; context: { $implicit: $any(subcriterion) }" />
+        </div>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<!-- Recursive read-only display of a logbook criterion -->
+<ng-template #displayNode let-criteria let-level="level">
+  <div class="criterion-card" [style.margin-left.rem]="level * 2">
+    <div class="criterion-row">
+      <span class="criterion-label">Description:</span>
+      <span class="criterion-value">{{ criteria.description || 'N/A' }}</span>
+    </div>
+    @if (criteria.subcriteria && criteria.subcriteria.length > 0) {
+      <div class="criterion-row">
+        <span class="criterion-label">Type:</span>
+        <span tuiChip size="m">Group</span>
+      </div>
+    }
+    @if (criteria.isUniversal) {
+      <div class="criterion-row">
+        <span tuiChip size="s" appearance="outline">Universal (matches all operations)</span>
+      </div>
+    }
+    @if (criteria.type) {
+      <div class="criterion-row">
+        <span class="criterion-label">Type:</span>
+        <span tuiChip size="s">{{ criteria.type }}</span>
+      </div>
+    }
+    @if (criteria.tags && criteria.tags.length > 0) {
+      <div class="criterion-row">
+        <span class="criterion-label">Tags:</span>
+        <div class="tags-list">
+          @for (tag of criteria.tags; track tag) {
+            <span tuiChip size="s">{{ tag }}</span>
+          }
+        </div>
+      </div>
+    }
+    @if (criteria.criteria) {
+      <div class="criterion-row">
+        <span class="criterion-label">Criteria:</span>
+        <code class="criterion-value">{{ criteria.criteria }}</code>
+      </div>
+    }
+    @if (criteria.precondition) {
+      <div class="criterion-row">
+        <span class="criterion-label">Precondition:</span>
+        <code class="criterion-value">{{ criteria.precondition }}</code>
+      </div>
+    }
+    @if (criteria.substitution) {
+      <div class="criterion-row">
+        <span class="criterion-label">Substitution:</span>
+        <code class="criterion-value">{{ criteria.substitution }}</code>
+      </div>
+    }
+
+    <!-- Recursively display subcriteria -->
+    @if (criteria.subcriteria && criteria.subcriteria.length > 0) {
+      <div class="subcriteria-display">
+        <h4 class="subcriteria-title">Subcriteria:</h4>
+        @for (sub of criteria.subcriteria; track $index) {
+          <ng-container *ngTemplateOutlet="displayNode; context: { $implicit: sub, level: level + 1 }" />
+        }
+      </div>
+    }
+  </div>
+</ng-template>

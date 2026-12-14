@@ -1,0 +1,141 @@
+<div class="screen-container">
+  @if (loading()) {
+    <tui-loader [loading]="true">
+      <div class="loading-placeholder">Loading budget...</div>
+    </tui-loader>
+  } @else if (notFound()) {
+    <div class="screen-card">
+      <div class="loading-placeholder">Budget not found or access denied.</div>
+    </div>
+  } @else {
+    <tui-loader [overlay]="true" [loading]="saving()">
+      <div class="screen-card">
+        <div class="screen-header">
+          <div class="screen-title">
+            <h2 tuiTitle size="l">Transfer Criteria</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — rules that detect transfers between accounts</p>
+          </div>
+          <div class="header-actions">
+            @if (isEditMode()) {
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="m"
+                (click)="addRow()">
+                + Add Criterion
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="primary"
+                size="m"
+                [disabled]="form.invalid || saving()"
+                (click)="save()">
+                Save
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="flat"
+                size="m"
+                [disabled]="saving()"
+                (click)="cancelEdit()">
+                Cancel
+              </button>
+            } @else {
+              <button
+                tuiButton
+                type="button"
+                appearance="primary"
+                size="m"
+                (click)="startEdit()">
+                Edit Criteria
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (isEditMode()) {
+          @if (rows.length === 0) {
+            <div class="empty-state">
+              No transfer criteria. Add one to let budget detect transfers between your accounts automatically.
+            </div>
+          } @else {
+            <form [formGroup]="form">
+              <div formArrayName="criteria" class="criteria-list">
+                @for (row of rows.controls; track $index; let i = $index) {
+                  <div class="criterion-card" [formGroupName]="i">
+                    <div class="criterion-header">
+                      <span>Transfer Criterion {{ i + 1 }}</span>
+                      <button
+                        tuiButton
+                        type="button"
+                        appearance="destructive"
+                        size="xs"
+                        (click)="removeRow(i)">
+                        Remove
+                      </button>
+                    </div>
+
+                    <label class="field-label">
+                      Accuracy
+                      <select class="tui-select" formControlName="accuracy">
+                        @for (option of accuracyOptions; track option) {
+                          <option [value]="option">{{ option }}</option>
+                        }
+                      </select>
+                    </label>
+
+                    <label class="field-label">
+                      Comment
+                      <input
+                        class="field-input"
+                        type="text"
+                        formControlName="comment"
+                        placeholder="Human-readable description of the transfer rule" />
+                    </label>
+
+                    <label class="field-label">
+                      Criterion Expression
+                      <textarea
+                        class="field-input code-input"
+                        formControlName="criterion"
+                        rows="3"
+                        placeholder="e.g. o => o.Amount.Amount < 0"></textarea>
+                    </label>
+                  </div>
+                }
+              </div>
+            </form>
+          }
+        } @else {
+          @if (budget()!.transferCriteria.length === 0) {
+            <div class="empty-state">
+              No transfer criteria configured. Edit criteria to start detecting transfers between accounts.
+            </div>
+          } @else {
+            <div class="criteria-list">
+              @for (criterion of budget()!.transferCriteria; track $index) {
+                <div class="criterion-card">
+                  <div class="criterion-header">
+                    <span>Transfer Criterion {{ $index + 1 }}</span>
+                    <span tuiChip size="s">{{ criterion.accuracy }}</span>
+                  </div>
+                  <div class="criterion-row">
+                    <span class="criterion-label">Comment:</span>
+                    <span class="criterion-value">{{ criterion.comment }}</span>
+                  </div>
+                  <div class="criterion-row">
+                    <span class="criterion-label">Criterion:</span>
+                    <code class="criterion-value">{{ criterion.criterion }}</code>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </tui-loader>
+  }
+</div>
