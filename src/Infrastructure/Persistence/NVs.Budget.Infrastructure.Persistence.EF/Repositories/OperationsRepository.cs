@@ -102,6 +102,8 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
         var targets = await context.Operations
             .Include(o => o.Amount)
             .Include(o => o.Budget).ThenInclude(o => o.Owners)
+            .Include(o => o.SourceTransfer)
+            .Include(o => o.SinkTransfer)
             .Include(o => o.Tags)
             .AsSplitQuery()
             .Where(o => ids.Contains(o.Id))
@@ -151,6 +153,8 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
             {
                 target.Timestamp = utcTimestamp;
                 hasChanges = true;
+
+                SyncTransferDates(target);
             }
 
             if (target.Description != u.Description)
@@ -178,6 +182,22 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
 
         await context.SaveChangesAsync(ct);
         return results;
+    }
+
+    // Transfer.StartedAt and Transfer.CompletedAt mirror the timestamps of the source and sink operations
+    // (see Transfer.StartedAt/CompletedAt). Since these dates are stored separately on Transfers,
+    // they have to be kept in sync whenever an operation participating in a transfer gets a new timestamp.
+    private static void SyncTransferDates(StoredOperation operation)
+    {
+        if (operation.SourceTransfer is { } transfer)
+        {
+            transfer.StartedAt = operation.Timestamp;
+        }
+
+        if (operation.SinkTransfer is { } counterpart)
+        {
+            counterpart.CompletedAt = operation.Timestamp;
+        }
     }
 
 
