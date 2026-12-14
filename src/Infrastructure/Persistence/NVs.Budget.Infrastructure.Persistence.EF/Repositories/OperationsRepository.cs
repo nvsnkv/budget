@@ -184,6 +184,22 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
         return results;
     }
 
+    // A transfer is meaningless without both of its ends: when an operation participating in a
+    // transfer is removed, the transfer has to go too. Removal follows the same hard-delete
+    // semantics as TransfersRepository.Remove and happens within the same save batch.
+    private void RemoveTransfers(StoredOperation operation)
+    {
+        if (operation.SourceTransfer is not null)
+        {
+            context.Transfers.Remove(operation.SourceTransfer);
+        }
+
+        if (operation.SinkTransfer is not null)
+        {
+            context.Transfers.Remove(operation.SinkTransfer);
+        }
+    }
+
     // Transfer.StartedAt and Transfer.CompletedAt mirror the timestamps of the source and sink operations
     // (see Transfer.StartedAt/CompletedAt). Since these dates are stored separately on Transfers,
     // they have to be kept in sync whenever an operation participating in a transfer gets a new timestamp.
@@ -246,6 +262,8 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
         {
 
             var target = await context.Operations
+                .Include(o => o.SourceTransfer)
+                .Include(o => o.SinkTransfer)
                 .FirstOrDefaultAsync(t => t.Id == v.Id, ct);
 
             if (target is null)
@@ -254,6 +272,7 @@ internal class OperationsRepository(PersistenceMapper mapper, BudgetContext cont
             }
 
             target.Deleted = true;
+            RemoveTransfers(target);
 
             return v;
         }, ct);
