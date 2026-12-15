@@ -1,0 +1,143 @@
+// Shared styles for budget management screens
+// (basic details, tagging criteria, transfer criteria, logbook criteria)
+
+.screen-container {
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.screen-card {
+  padding: 2rem;
+  background: var(--tui-background-elevation-2);
+  border-radius: var(--tui-radius-l);
+  margin-bottom: 2rem;
+}
+
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.screen-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.screen-subtitle {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--tui-text-secondary);
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.loading-placeholder {
+  padding: 3rem;
+  text-align: center;
+  color: var(--tui-text-secondary);
+}
+
+.retry-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-bottom: 3rem;
+}
+
+.empty-state {
+  padding: 2rem;
+  text-align: center;
+  color: var(--tui-text-secondary);
+  background: var(--tui-background-neutral-1);
+  border: 1px dashed var(--tui-border-normal);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-label {
+  font-size: 0.875rem;
+  color: var(--tui-text-secondary);
+  font-weight: 500;
+}
+
+.info-value {
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--tui-background-neutral-1);
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--tui-border-normal);
+}
+
+.validation-error {
+  color: var(--tui-text-negative, #f5222d);
+  font-size: 0.875rem;
+}
+
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.select-label {
+  font-size: 0.875rem;
+  color: var(--tui-text-secondary);
+  font-weight: 500;
+}
+
+.tui-select {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 0.9375rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 8px;
+  background-color: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--tui-border-hover);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--tui-border-focus);
+    box-shadow: 0 0 0 3px var(--tui-background-accent-1);
+  }
+
+  option {
+    padding: 0.5rem;
+  }
+}

@@ -71,7 +71,12 @@ export class AppComponent {
     ];
 
     if (isDetailsSelected || isReadingSettingsSelected) {
-      baseLinks.push({ label: 'file reading settings', commands: ['/budget', budgetId, 'reading-settings'] });
+      baseLinks.push(
+        { label: 'tagging criteria', commands: ['/budget', budgetId, 'details', 'tagging'] },
+        { label: 'transfer criteria', commands: ['/budget', budgetId, 'details', 'transfers'] },
+        { label: 'logbook criteria', commands: ['/budget', budgetId, 'details', 'logbook'] },
+        { label: 'file reading settings', commands: ['/budget', budgetId, 'reading-settings'] },
+      );
     }
 
     if (this.operationsContextPattern.test(url)) {
