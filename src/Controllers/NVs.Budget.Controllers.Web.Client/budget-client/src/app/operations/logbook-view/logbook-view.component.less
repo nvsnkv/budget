@@ -196,12 +196,16 @@
   min-width: 250px;
 }
 
-tr.criteria-row[data-level='0'] .criteria-cell {
-  background: var(--tui-background-neutral-1);
-}
-
+// --tui-background-neutral-1 is translucent (rgba) in both Taiga themes, so
+// layer it over the opaque base to keep scrolled columns from showing
+// through the sticky cell while still matching the row's color
+tr.criteria-row[data-level='0'] .criteria-cell,
 tr.criteria-row:hover .criteria-cell {
-  background: var(--tui-background-neutral-1);
+  background-color: var(--tui-background-base);
+  background-image: linear-gradient(
+    var(--tui-background-neutral-1),
+    var(--tui-background-neutral-1)
+  );
 }
 
 .criteria-info {
