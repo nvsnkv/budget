@@ -191,9 +191,17 @@
 .criteria-cell {
   position: sticky;
   left: 0;
-  background: inherit;
+  background: var(--tui-background-base);
   z-index: 5;
   min-width: 250px;
+}
+
+tr.criteria-row[data-level='0'] .criteria-cell {
+  background: var(--tui-background-neutral-1);
+}
+
+tr.criteria-row:hover .criteria-cell {
+  background: var(--tui-background-neutral-1);
 }
 
 .criteria-info {
