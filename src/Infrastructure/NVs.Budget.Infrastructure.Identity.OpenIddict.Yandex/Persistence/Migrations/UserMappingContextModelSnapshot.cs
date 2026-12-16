@@ -18,7 +18,7 @@ namespace NVs.Budget.Infrastructure.Identity.OpenIddict.Yandex.Persistence.Migra
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("user_mapping")
-                .HasAnnotation("ProductVersion", "8.0.13")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -216,8 +216,8 @@ namespace NVs.Budget.Infrastructure.Identity.OpenIddict.Yandex.Persistence.Migra
                         .HasColumnType("character varying(400)");
 
                     b.Property<string>("Type")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
 
                     b.HasKey("Id");
 
