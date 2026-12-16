@@ -67,7 +67,6 @@ test.describe('logbook view', () => {
     const rootIcon = helpIcons.first();
     await expect(rootIcon).toHaveText('?');
     await expect(rootIcon).toHaveAttribute('title', 'Day-to-day spending, transfers excluded');
-    await rootIcon.hover();
 
     const foodIcon = helpIcons.nth(1);
     await expect(foodIcon).toHaveAttribute('title', 'Groceries and restaurants');

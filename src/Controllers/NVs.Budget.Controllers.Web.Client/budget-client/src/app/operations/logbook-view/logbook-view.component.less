@@ -250,9 +250,15 @@ tr.criteria-row:hover .criteria-cell {
   cursor: help;
   flex-shrink: 0;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     color: var(--tui-text-primary);
     border-color: var(--tui-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--tui-primary);
   }
 }
 

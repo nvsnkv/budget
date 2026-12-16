@@ -39,9 +39,14 @@ public class LogbookMapper(OperationMapper operationMapper)
     /// <summary>
     /// Finds the configured counterpart of a logbook node, so that its note can be surfaced to the client.
     /// Nodes generated at runtime (e.g. by substitution-based criteria) have no counterpart and get no note.
+    /// Substitution-based criteria ignore their configured subcriteria (see <see cref="LogbookCriteria.GetCriterion"/>),
+    /// so their children are never matched against them - otherwise a runtime group whose substituted
+    /// value coincides with a subcriterion name would wrongly inherit that subcriterion's note.
     /// </summary>
     private static LogbookCriteria? FindSubcriterion(LogbookCriteria? criteria, string description) =>
-        criteria?.Subcriteria?.FirstOrDefault(s => string.Equals(s.Description, description, StringComparison.Ordinal));
+        criteria?.Substitution is null
+            ? criteria?.Subcriteria?.FirstOrDefault(s => string.Equals(s.Description, description, StringComparison.Ordinal))
+            : null;
 
     private static string? NullIfWhiteSpace(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value;
