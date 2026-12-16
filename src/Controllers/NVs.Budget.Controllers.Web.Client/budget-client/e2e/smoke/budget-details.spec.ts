@@ -24,9 +24,9 @@ test.describe('budget details screens', () => {
     await mockAuthenticatedApi(page);
     await page.goto('/budget/budget-1/details', { waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByTestId('nav-link-tagging criteria')).toBeVisible();
-    await expect(page.getByTestId('nav-link-transfer criteria')).toBeVisible();
-    await expect(page.getByTestId('nav-link-logbook criteria')).toBeVisible();
+    await expect(page.getByTestId('nav-link-taggingCriteria')).toBeVisible();
+    await expect(page.getByTestId('nav-link-transferCriteria')).toBeVisible();
+    await expect(page.getByTestId('nav-link-logbookCriteria')).toBeVisible();
   });
 
   test('tagging criteria screen renders criteria as table rows', async ({ page }) => {

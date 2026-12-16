@@ -8,6 +8,8 @@ import { OperationsApiService } from '../operations-api.service';
 import { NotificationService } from '../shared/notification.service';
 import { ImportResultViewComponent } from '../shared/components/import-result-view/import-result-view.component';
 import { AttributesEditorComponent } from '../shared/components/attributes-editor/attributes-editor.component';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 interface ManualOperationRow {
   timestampLocal: string;
@@ -27,7 +29,7 @@ interface ManualOperationRow {
     TuiTitle,
     ImportResultViewComponent,
     AttributesEditorComponent
-  ],
+  , TranslatePipe],
   templateUrl: './manual-import-operations.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./manual-import-operations.component.less']
@@ -49,6 +51,7 @@ export class ManualImportOperationsComponent {
     private operationsApi: OperationsApiService,
     private budgetApi: BudgetApiService,
     private notificationService: NotificationService,
+    private i18n: I18nService,
     route: ActivatedRoute
   ) {
     this.budgetId = route.snapshot.params['budgetId'];
@@ -65,7 +68,7 @@ export class ManualImportOperationsComponent {
       },
       error: error => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load budget');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('import.loadBudgetFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -86,7 +89,7 @@ export class ManualImportOperationsComponent {
 
   importManualOperations(): void {
     if (!this.budget()) {
-      this.notificationService.showError('Budget is not loaded yet').subscribe();
+      this.notificationService.showError(this.i18n.translate('manualImport.budgetNotLoaded')).subscribe();
       return;
     }
 
@@ -111,7 +114,7 @@ export class ManualImportOperationsComponent {
         this.applyImportResult(result);
 
         if (result.errors.length === 0) {
-          this.notificationService.showSuccess(`Successfully imported ${result.registeredOperations.length} operations`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('import.imported', result.registeredOperations.length)).subscribe();
           this.operationsApi.triggerRefresh(this.budgetId);
         } else {
           const errorMessage = result.errors.length > 5
@@ -122,7 +125,7 @@ export class ManualImportOperationsComponent {
       },
       error: error => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to import operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('import.importFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -139,7 +142,7 @@ export class ManualImportOperationsComponent {
   private buildRequest(): { isValid: boolean; message: string; operations: UnregisteredOperationRequest[] } {
     const rowsWithData = this.manualRows.filter(row => this.hasMeaningfulData(row));
     if (rowsWithData.length === 0) {
-      return { isValid: false, message: 'Please add at least one operation before importing', operations: [] };
+      return { isValid: false, message: this.i18n.translate('manualImport.addAtLeastOne'), operations: [] };
     }
 
     const operations: UnregisteredOperationRequest[] = [];
@@ -148,19 +151,19 @@ export class ManualImportOperationsComponent {
       const rowNumber = i + 1;
 
       if (!row.timestampLocal) {
-        return { isValid: false, message: `Row ${rowNumber}: timestamp is required`, operations: [] };
+        return { isValid: false, message: this.i18n.translate('manualImport.timestampRequired', { row: rowNumber }), operations: [] };
       }
 
       if (row.amountValue === null || Number.isNaN(row.amountValue)) {
-        return { isValid: false, message: `Row ${rowNumber}: amount is required`, operations: [] };
+        return { isValid: false, message: this.i18n.translate('manualImport.amountRequired', { row: rowNumber }), operations: [] };
       }
 
       if (!row.currencyCode) {
-        return { isValid: false, message: `Row ${rowNumber}: currency is required`, operations: [] };
+        return { isValid: false, message: this.i18n.translate('manualImport.currencyRequired', { row: rowNumber }), operations: [] };
       }
 
       if (!row.description.trim()) {
-        return { isValid: false, message: `Row ${rowNumber}: description is required`, operations: [] };
+        return { isValid: false, message: this.i18n.translate('manualImport.descriptionRequired', { row: rowNumber }), operations: [] };
       }
 
       operations.push({

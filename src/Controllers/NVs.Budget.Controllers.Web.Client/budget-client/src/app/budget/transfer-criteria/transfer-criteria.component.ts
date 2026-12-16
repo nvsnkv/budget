@@ -4,6 +4,8 @@ import { FormBuilder, FormArray, FormGroup, ReactiveFormsModule, Validators } fr
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { TuiButton, TuiLoader, TuiTitle } from '@taiga-ui/core';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import { TuiChip } from '@taiga-ui/kit';
 import { BudgetApiService } from '../budget-api.service';
 import { BudgetNotificationsService } from '../shared/budget-notifications.service';
@@ -13,7 +15,7 @@ import { TransferCriterionResponse } from '../models';
 @Component({
   selector: 'app-transfer-criteria',
   standalone: true,
-  imports: [ReactiveFormsModule, TuiButton, TuiLoader, TuiTitle, TuiChip],
+  imports: [ReactiveFormsModule, TuiButton, TuiLoader, TuiTitle, TuiChip, TranslatePipe],
   templateUrl: './transfer-criteria.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../shared/styles/screen.less', './transfer-criteria.component.less']
@@ -23,6 +25,7 @@ export class TransferCriteriaComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly notifications = inject(BudgetNotificationsService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly budgetId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('budgetId') ?? '')),
@@ -110,11 +113,11 @@ export class TransferCriteriaComponent {
       next: () => {
         this.saving.set(false);
         this.isEditMode.set(false);
-        this.notifications.showSuccess('Transfer criteria saved');
+        this.notifications.showSuccess(this.i18n.translate('transfer.savedSuccess'));
       },
       error: error => {
         this.saving.set(false);
-        this.notifications.handleError(error, 'Failed to save transfer criteria');
+        this.notifications.handleError(error, this.i18n.translate('transfer.saveFailed'));
       }
     });
   }

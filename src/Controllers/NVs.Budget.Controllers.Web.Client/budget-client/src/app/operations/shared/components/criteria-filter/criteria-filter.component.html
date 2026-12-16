@@ -1,12 +1,12 @@
 <form [formGroup]="filterForm" class="criteria-filter" (submit)="apply(); $event.preventDefault()">
   <div class="filter-field">
     <tui-textfield>
-      <label tuiLabel>Criteria Expression (Ctrl+Enter to apply)</label>
+      <label tuiLabel>{{ 'criteriaFilter.expression' | translate }}</label>
       <textarea
         tuiTextarea
         formControlName="criteria"
         rows="3"
-        placeholder="e.g., o => o.Amount.Amount > 100"
+        [placeholder]="'criteriaFilter.placeholder' | translate"
         (appCtrlEnter)="apply()"
       ></textarea>
     </tui-textfield>
@@ -15,7 +15,8 @@
   @if (examples().length > 0) {
     <app-examples-section
       [examples]="examples()"
-      [expanded]="showExamplesInitially()">
+      [expanded]="showExamplesInitially()"
+      [title]="'examples.commonTitle' | translate">
     </app-examples-section>
   }
 
@@ -26,7 +27,7 @@
       type="submit"
       appearance="primary"
       size="m">
-      Apply Filters
+      {{ 'criteriaFilter.apply' | translate }}
     </button>
     <button class="main-buttons"
       tuiButton
@@ -34,7 +35,7 @@
       appearance="secondary"
       size="m"
       (click)="clear()">
-      Clear
+      {{ 'criteriaFilter.clear' | translate }}
     </button>
   </div>
 </form>

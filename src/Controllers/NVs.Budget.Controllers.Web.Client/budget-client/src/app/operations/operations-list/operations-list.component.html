@@ -1,7 +1,7 @@
 <div class="operations-container">
   <div class="operations-card">
     <div class="header">
-      <h2 tuiTitle size="l" data-testid="operations-page-title">Operations</h2>
+      <h2 tuiTitle size="l" data-testid="operations-page-title">{{ 'operationsList.title' | translate }}</h2>
       <div class="header-actions">
         <button
           tuiButton
@@ -9,7 +9,7 @@
           appearance="secondary"
           size="m"
           (click)="navigateToImport()">
-          Import CSV
+          {{ 'operationsList.importCsv' | translate }}
         </button>
         <button
           tuiButton
@@ -17,7 +17,7 @@
           appearance="primary"
           size="m"
           (click)="navigateToManualImport()">
-          Add Manually
+          {{ 'operationsList.addManually' | translate }}
         </button>
         <button
           tuiButton
@@ -25,7 +25,7 @@
           appearance="secondary"
           size="m"
           (click)="navigateToRetag()">
-          Retag
+          {{ 'operationsList.retag' | translate }}
         </button>
         <button
           tuiButton
@@ -33,7 +33,7 @@
           appearance="secondary"
           size="m"
           (click)="navigateToBulkChanges()">
-          Bulk Changes
+          {{ 'operationsList.bulkChanges' | translate }}
         </button>
       </div>
     </div>
@@ -49,7 +49,7 @@
             <tui-textfield tuiChevron class="currency-selector">
               <input
                 tuiSelect
-                placeholder="Output Currency"
+                [placeholder]="'operationsList.outputCurrency' | translate"
                 tuiTextfieldSize="s"
                 [(ngModel)]="outputCurrency"
               />
@@ -66,7 +66,7 @@
                 type="checkbox"
                 [(ngModel)]="excludeTransfers"
               />
-              Exclude Transfers
+              {{ 'operationsList.excludeTransfers' | translate }}
             </label>
       </app-criteria-filter>
     </div>
@@ -84,11 +84,11 @@
           </app-operations-table>
 
           <div class="operations-count">
-            Total: {{ operations().length }} operations
+            {{ 'operationsList.totalCount' | translatePlural: operations().length }}
           </div>
         } @else {
           <div class="empty-state">
-            <p>No operations found.</p>
+            <p>{{ 'operationsList.noOperations' | translate }}</p>
             <div class="header-actions">
               <button
                 tuiButton
@@ -96,7 +96,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="navigateToImport()">
-                Import CSV
+                {{ 'operationsList.importCsv' | translate }}
               </button>
               <button
                 tuiButton
@@ -104,7 +104,7 @@
                 appearance="primary"
                 size="m"
                 (click)="navigateToManualImport()">
-                Add Manually
+                {{ 'operationsList.addManually' | translate }}
               </button>
               <button
                 tuiButton
@@ -112,14 +112,14 @@
                 appearance="secondary"
                 size="m"
                 (click)="navigateToRetag()">
-                Retag
+                {{ 'operationsList.retag' | translate }}
               </button>
             </div>
           </div>
         }
       } @else {
         <tui-loader [loading]="true">
-          <div class="loading-placeholder">Loading operations...</div>
+          <div class="loading-placeholder">{{ 'operationsList.loading' | translate }}</div>
         </tui-loader>
       }
 
@@ -127,7 +127,7 @@
         <div class="processing-overlay" aria-live="polite" aria-busy="true">
           <div class="processing-overlay-content">
             <tui-loader [loading]="true" [inheritColor]="true"></tui-loader>
-            <span>Processing changes...</span>
+            <span>{{ 'operationsList.processingChanges' | translate }}</span>
           </div>
         </div>
       }

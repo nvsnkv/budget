@@ -1,7 +1,7 @@
 <div class="transfers-container">
   <div class="transfers-card">
     <div class="header">
-      <h2 tuiTitle size="l">Transfers</h2>
+      <h2 tuiTitle size="l">{{ 'transfersList.title' | translate }}</h2>
       <div class="header-actions">
         <button
           tuiButton
@@ -10,9 +10,9 @@
           size="m"
           (click)="toggleRegisterForm()">
           @if (showRegisterForm) {
-            Cancel
+            {{ 'common.cancel' | translate }}
           } @else {
-            Register Transfer
+            {{ 'transfersList.registerTransfer' | translate }}
           }
         </button>
       </div>
@@ -21,47 +21,47 @@
     <!-- Register Transfer Form -->
     @if (showRegisterForm) {
       <div class="register-form-section">
-        <h3 tuiTitle size="m">Register New Transfer</h3>
+        <h3 tuiTitle size="m">{{ 'transfersList.registerNewTransfer' | translate }}</h3>
         <div class="form-grid">
           <div class="form-item">
             <tui-textfield>
-              <label tuiLabel>Source Operation ID</label>
+              <label tuiLabel>{{ 'transfersList.sourceOperationId' | translate }}</label>
               <input
                 tuiInput
                 [(ngModel)]="newTransfer.sourceId"
                 type="text"
-                placeholder="Enter source operation ID"
+                [placeholder]="'transfersList.sourceOperationIdPlaceholder' | translate"
               />
             </tui-textfield>
           </div>
 
           <div class="form-item">
             <tui-textfield>
-              <label tuiLabel>Sink Operation ID</label>
+              <label tuiLabel>{{ 'transfersList.sinkOperationId' | translate }}</label>
               <input
                 tuiInput
                 [(ngModel)]="newTransfer.sinkId"
                 type="text"
-                placeholder="Enter sink operation ID"
+                [placeholder]="'transfersList.sinkOperationIdPlaceholder' | translate"
               />
             </tui-textfield>
           </div>
 
           <div class="form-item">
             <tui-textfield>
-              <label tuiLabel>Comment</label>
+              <label tuiLabel>{{ 'transfer.comment' | translate }}</label>
               <input
                 tuiInput
                 [(ngModel)]="newTransfer.comment"
                 type="text"
-                placeholder="Enter transfer comment"
+                [placeholder]="'transfersList.commentPlaceholder' | translate"
               />
             </tui-textfield>
           </div>
 
           <div class="form-item">
             <tui-textfield tuiChevron>
-              <label tuiLabel>Accuracy</label>
+              <label tuiLabel>{{ 'transfer.accuracy' | translate }}</label>
               <input
                 tuiSelect
                 [(ngModel)]="newTransfer.accuracy"
@@ -84,7 +84,7 @@
             size="m"
             [disabled]="isMutating()"
             (click)="registerTransfer()">
-            Register Transfer
+            {{ 'transfersList.registerTransfer' | translate }}
           </button>
           <button
             tuiButton
@@ -93,7 +93,7 @@
             size="m"
             [disabled]="isMutating()"
             (click)="toggleRegisterForm()">
-            Cancel
+            {{ 'common.cancel' | translate }}
           </button>
         </div>
       </div>
@@ -101,11 +101,11 @@
 
     <!-- Filters -->
     <div class="filters-section">
-      <h3 tuiTitle size="m">Filters</h3>
+      <h3 tuiTitle size="m">{{ 'transfersList.filters' | translate }}</h3>
       <div class="filters-grid">
         <div class="filter-item">
           <tui-textfield>
-            <label tuiLabel>From Date</label>
+            <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
             <input
               tuiInput
               [(ngModel)]="fromDate"
@@ -117,7 +117,7 @@
 
         <div class="filter-item">
           <tui-textfield>
-            <label tuiLabel>Till Date</label>
+            <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
             <input
               tuiInput
               [(ngModel)]="tillDate"
@@ -129,7 +129,7 @@
 
         <div class="filter-item">
           <tui-textfield tuiChevron>
-            <label tuiLabel>Accuracy</label>
+            <label tuiLabel>{{ 'transfer.accuracy' | translate }}</label>
             <input
               tuiSelect
               [(ngModel)]="accuracyFilter"
@@ -151,7 +151,7 @@
             appearance="secondary"
             size="m"
             (click)="resetFilters()">
-            Reset Filters
+            {{ 'duplicates.resetFilters' | translate }}
           </button>
         </div>
       </div>
@@ -164,7 +164,7 @@
         @if (transfersList.recorded && transfersList.recorded.length > 0) {
           <div class="transfers-group">
             <div class="transfers-group-header">
-              <h3 tuiTitle size="m">Recorded Transfers ({{ transfersList.recorded.length }})</h3>
+              <h3 tuiTitle size="m">{{ 'transfersList.recordedTransfers' | translate: { count: transfersList.recorded.length } }}</h3>
               <button
                 tuiButton
                 type="button"
@@ -192,7 +192,7 @@
         <!-- Unregistered Transfers -->
         @if (transfersList.unregistered && transfersList.unregistered.length > 0) {
           <div class="transfers-group">
-            <h3 tuiTitle size="m">Unregistered Transfers ({{ transfersList.unregistered.length }})</h3>
+            <h3 tuiTitle size="m">{{ 'transfersList.unregisteredTransfers' | translate: { count: transfersList.unregistered.length } }}</h3>
             <div class="form-actions">
               <button
                 tuiButton
@@ -201,7 +201,7 @@
                 size="m"
                 [disabled]="isMutating() || selectedUnregisteredTransfers().length === 0"
                 (click)="registerSelectedTransfers()">
-                Register Selected ({{ selectedUnregisteredTransfers().length }})
+                {{ 'transfersList.registerSelected' | translate: { count: selectedUnregisteredTransfers().length } }}
               </button>
             </div>
             <app-transfers-table
@@ -219,25 +219,28 @@
         @if ((!transfersList.recorded || transfersList.recorded.length === 0) &&
              (!transfersList.unregistered || transfersList.unregistered.length === 0)) {
           <div class="empty-state">
-            <p>No transfers found.</p>
+            <p>{{ 'transfersTable.noTransfers' | translate }}</p>
             <button
               tuiButton
               type="button"
               appearance="primary"
               size="m"
               (click)="toggleRegisterForm()">
-              Register Transfer
+              {{ 'transfersList.registerTransfer' | translate }}
             </button>
           </div>
         } @else {
           <div class="transfers-count">
-            Total: {{ transfersList.recorded.length + transfersList.unregistered.length }} transfer(s)
-            ({{ transfersList.recorded.length }} recorded, {{ transfersList.unregistered.length }} unregistered)
+            {{ 'transfersList.totalCount' | translate: {
+              total: transfersList.recorded.length + transfersList.unregistered.length,
+              recorded: transfersList.recorded.length,
+              unregistered: transfersList.unregistered.length
+            } }}
           </div>
         }
       } @else {
         <tui-loader [loading]="true">
-          <div class="loading-placeholder">Loading transfers...</div>
+          <div class="loading-placeholder">{{ 'transfersList.loading' | translate }}</div>
         </tui-loader>
       }
     </div>

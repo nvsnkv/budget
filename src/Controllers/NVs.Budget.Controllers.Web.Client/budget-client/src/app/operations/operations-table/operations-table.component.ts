@@ -7,6 +7,7 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { DateFormatPipe } from '../shared/pipes/date-format.pipe';
 import { ObjectKeysPipe } from '../shared/pipes/object-keys.pipe';
 import { AttributesEditorComponent } from '../shared/components/attributes-editor/attributes-editor.component';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 interface EditableOperation {
   id: string;
@@ -30,7 +31,8 @@ interface EditableOperation {
     CurrencyFormatPipe,
     DateFormatPipe,
     ObjectKeysPipe,
-    AttributesEditorComponent
+    AttributesEditorComponent,
+    TranslatePipe
   ],
   templateUrl: './operations-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

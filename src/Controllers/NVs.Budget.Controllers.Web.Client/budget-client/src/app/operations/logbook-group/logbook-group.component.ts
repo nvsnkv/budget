@@ -12,6 +12,9 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { OperationsTableComponent } from '../operations-table/operations-table.component';
 import { LogbookResponse, MoneyResponse, OperationResponse } from '../../budget/models';
 import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../shared/date-api.utils';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 
 @Component({
   selector: 'app-logbook-group',
@@ -22,7 +25,7 @@ import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../sha
     TuiTitle,
     CurrencyFormatPipe,
     OperationsTableComponent
-  ],
+  , TranslatePipe, TranslatePluralPipe],
   templateUrl: './logbook-group.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./logbook-group.component.less']
@@ -48,6 +51,7 @@ export class LogbookGroupComponent {
     private router: Router,
     private operationsApi: OperationsApiService,
     private notificationService: NotificationService,
+    private i18n: I18nService,
     private operationsHelper: OperationsHelperService,
     route: ActivatedRoute
   ) {
@@ -62,7 +66,7 @@ export class LogbookGroupComponent {
     this.outputCurrency = route.snapshot.queryParams['outputCurrency'];
     
     const pathParts = this.criteriaPath.split('/');
-    const criteriaName = pathParts[pathParts.length - 1] || 'Group';
+    const criteriaName = pathParts[pathParts.length - 1] || this.i18n.translate('logbookView.category');
     this.groupTitle = `${criteriaName} - ${this.rangeName}`;
     
     this.loadOperations();
@@ -99,7 +103,7 @@ export class LogbookGroupComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.loadFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -154,16 +158,16 @@ export class LogbookGroupComponent {
         this.isLoading.set(false);
         
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map((e: any) => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to delete operations: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map((e: any) => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.deleteFailedWith', { message: errorMessage })).subscribe();
         } else {
-          this.notificationService.showSuccess(`Deleted ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.deleted', count)).subscribe();
           this.loadOperations();
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to delete operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.deleteFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -177,7 +181,7 @@ export class LogbookGroupComponent {
         this.isLoading.set(false);
         
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
           this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? operations.length;
@@ -187,7 +191,7 @@ export class LogbookGroupComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.updateFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -200,7 +204,7 @@ export class LogbookGroupComponent {
     this.operationsHelper.updateOperation(this.budgetId, operation).subscribe({
       next: (result) => {
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
           this.notificationService.showError(`Failed to update notes: ${errorMessage}`).subscribe();
           if (current) {
             current.notes = previousNotes;
@@ -214,7 +218,7 @@ export class LogbookGroupComponent {
         ));
       },
       error: (error) => {
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update notes');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.notesFailed'));
         this.notificationService.showError(errorMessage).subscribe();
         if (current) {
           current.notes = previousNotes;

@@ -10,6 +10,8 @@ import { TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { TransfersTableComponent } from '../transfers-table/transfers-table.component';
 import { NotificationService } from '../shared/notification.service';
 import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../shared/date-api.utils';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 interface TransfersFilters {
   from: string;
@@ -30,7 +32,8 @@ interface TransfersFilters {
     TuiChevron,
     TuiDataListWrapper,
     TuiSelect,
-    TransfersTableComponent
+    TransfersTableComponent,
+    TranslatePipe
   ],
   templateUrl: './transfers-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +44,7 @@ export class TransfersListComponent {
   private readonly router = inject(Router);
   private readonly operationsApi = inject(OperationsApiService);
   private readonly notificationService = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
 
   readonly budgetId: string = this.route.snapshot.params['budgetId'];
 
@@ -78,7 +82,7 @@ export class TransfersListComponent {
         params.accuracy || undefined
       ).pipe(
         catchError(error => {
-          const errorMessage = this.notificationService.handleError(error, 'Failed to load transfers');
+          const errorMessage = this.notificationService.handleError(error, this.i18n.translate('transfersList.loadFailed'));
           this.notificationService.showError(errorMessage).subscribe();
           return of({ recorded: [], unregistered: [] });
         })
@@ -120,7 +124,7 @@ export class TransfersListComponent {
 
   registerTransfer(): void {
     if (!this.newTransfer.sourceId || !this.newTransfer.sinkId || !this.newTransfer.comment) {
-      this.notificationService.showError('Please fill in all required fields').subscribe();
+      this.notificationService.showError(this.i18n.translate('transfersList.fillAllFields')).subscribe();
       return;
     }
 
@@ -131,21 +135,25 @@ export class TransfersListComponent {
     }).subscribe({
       next: () => {
         this.isMutating.set(false);
-        this.notificationService.showSuccess('Transfer registered successfully').subscribe();
+        this.notificationService.showSuccess(this.i18n.translate('importResult.transferRegistered')).subscribe();
         this.resetNewTransfer();
         this.showRegisterForm = false;
         this.transfersResource.reload();
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to register transfer');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('importResult.transferRegisterFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
   }
 
   onDeleteTransfer(transfer: TransferResponse): void {
-    const confirmMessage = `Are you sure you want to delete this transfer?\n\nSource: ${transfer.source.description}\nSink: ${transfer.sink.description}\nFee: ${transfer.fee.value} ${transfer.fee.currencyCode}\n\nThis action cannot be undone.`;
+    const confirmMessage = this.i18n.translate('transfersList.deleteTransferConfirm', {
+      source: transfer.source.description,
+      sink: transfer.sink.description,
+      fee: `${transfer.fee.value} ${transfer.fee.currencyCode}`
+    });
 
     if (!confirm(confirmMessage)) {
       return;
@@ -159,12 +167,12 @@ export class TransfersListComponent {
     }).subscribe({
       next: () => {
         this.isMutating.set(false);
-        this.notificationService.showSuccess('Transfer deleted successfully').subscribe();
+        this.notificationService.showSuccess(this.i18n.translate('transfersList.transferDeleted')).subscribe();
         this.transfersResource.reload();
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to delete transfer');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('transfersList.transferDeleteFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -186,12 +194,12 @@ export class TransfersListComponent {
     }).subscribe({
       next: () => {
         this.isMutating.set(false);
-        this.notificationService.showSuccess('Transfer registered successfully').subscribe();
+        this.notificationService.showSuccess(this.i18n.translate('importResult.transferRegistered')).subscribe();
         this.transfersResource.reload();
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to register transfer');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('importResult.transferRegisterFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -203,7 +211,7 @@ export class TransfersListComponent {
 
   registerSelectedTransfers(): void {
     if (this.selectedUnregisteredTransfers().length === 0) {
-      this.notificationService.showError('Select at least one transfer to register').subscribe();
+      this.notificationService.showError(this.i18n.translate('transfersList.selectAtLeastOne')).subscribe();
       return;
     }
 
@@ -221,13 +229,13 @@ export class TransfersListComponent {
     }).subscribe({
       next: () => {
         this.isMutating.set(false);
-        this.notificationService.showSuccess('Transfers registered successfully').subscribe();
+        this.notificationService.showSuccess(this.i18n.translate('transfersList.transfersRegistered')).subscribe();
         this.selectedUnregisteredTransfers.set([]);
         this.transfersResource.reload();
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to register transfers');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('transfersList.transfersRegisterFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

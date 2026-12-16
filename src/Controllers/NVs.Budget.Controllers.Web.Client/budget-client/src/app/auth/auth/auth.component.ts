@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@a
 import { AuthService } from './auth.service';
 import { UserService } from '../user.service';
 import { TuiLink } from '@taiga-ui/core';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-auth',
   templateUrl: './auth.component.html',
   styleUrls: ['./auth.component.less'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TuiLink],
+  imports: [TuiLink, TranslatePipe],
 })
 export class AuthComponent implements OnInit {
   private readonly user = inject(UserService);

@@ -11,6 +11,9 @@ import { OperationsTableComponent } from '../operations-table/operations-table.c
 import { NotificationService } from '../shared/notification.service';
 import { OperationsHelperService } from '../shared/operations-helper.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 
 interface OperationsFilters {
   criteria: string;
@@ -30,7 +33,9 @@ interface OperationsFilters {
     TuiTitle,
     OperationsTableComponent,
     CriteriaFilterComponent,
-    TuiSelect
+    TuiSelect,
+    TranslatePipe,
+    TranslatePluralPipe
   ],
   templateUrl: './operations-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +47,7 @@ export class OperationsListComponent {
   private readonly operationsApi = inject(OperationsApiService);
   private readonly notificationService = inject(NotificationService);
   private readonly operationsHelper = inject(OperationsHelperService);
+  private readonly i18n = inject(I18nService);
 
   readonly budgetId: string = this.route.snapshot.params['budgetId'];
 
@@ -66,7 +72,7 @@ export class OperationsListComponent {
         params.excludeTransfers
       ).pipe(
         catchError(error => {
-          const errorMessage = this.notificationService.handleError(error, 'Failed to load operations');
+          const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.loadFailed'));
           this.notificationService.showError(errorMessage).subscribe();
           return of<OperationResponse[]>([]);
         })
@@ -126,7 +132,7 @@ export class OperationsListComponent {
     const count = operations.length;
     if (count === 0) return;
 
-    const confirmMessage = `Are you sure you want to delete ${count} operation${count === 1 ? '' : 's'}?\n\nThis action cannot be undone.`;
+    const confirmMessage = this.i18n.translatePlural('operationsList.deleteConfirmation', count);
     if (!confirm(confirmMessage)) {
       return;
     }
@@ -138,16 +144,16 @@ export class OperationsListComponent {
         this.isMutating.set(false);
 
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map((e: any) => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to delete operations: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map((e: any) => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.deleteFailedWith', { message: errorMessage })).subscribe();
         } else {
-          this.notificationService.showSuccess(`Deleted ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.deleted', count)).subscribe();
           this.operationsResource.reload();
         }
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to delete operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.deleteFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -161,17 +167,17 @@ export class OperationsListComponent {
         this.isMutating.set(false);
 
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.updateFailedWith', { message: errorMessage })).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? operations.length;
-          this.notificationService.showSuccess(`Updated ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.updated', count)).subscribe();
           this.operationsResource.reload();
         }
       },
       error: (error) => {
         this.isMutating.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.updateFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -184,8 +190,8 @@ export class OperationsListComponent {
     this.operationsHelper.updateOperation(this.budgetId, operation).subscribe({
       next: (result) => {
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to update notes: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.notesFailedWith', { message: errorMessage })).subscribe();
           if (current) {
             current.notes = previousNotes;
           }
@@ -195,7 +201,7 @@ export class OperationsListComponent {
         this.operationsResource.reload();
       },
       error: (error) => {
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update notes');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.notesFailed'));
         this.notificationService.showError(errorMessage).subscribe();
         if (current) {
           current.notes = previousNotes;

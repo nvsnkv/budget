@@ -3,6 +3,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { TuiChip } from '@taiga-ui/kit';
 import { TransferResponse } from '../../budget/models';
 import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import { DateFormatPipe } from '../shared/pipes/date-format.pipe';
 import { OperationsTableComponent } from '../operations-table/operations-table.component';
 
@@ -15,7 +16,7 @@ import { OperationsTableComponent } from '../operations-table/operations-table.c
     CurrencyFormatPipe,
     DateFormatPipe,
     OperationsTableComponent
-  ],
+  , TranslatePipe],
   templateUrl: './transfers-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./transfers-table.component.less']

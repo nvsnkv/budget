@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton } from '@taiga-ui/core';
+import { TranslatePipe } from '../../../../i18n/translate.pipe';
 
 interface AttributeEntry {
   key: string;
@@ -10,7 +11,7 @@ interface AttributeEntry {
 @Component({
   selector: 'app-attributes-editor',
   standalone: true,
-  imports: [FormsModule, TuiButton],
+  imports: [FormsModule, TuiButton, TranslatePipe],
   templateUrl: './attributes-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./attributes-editor.component.less']

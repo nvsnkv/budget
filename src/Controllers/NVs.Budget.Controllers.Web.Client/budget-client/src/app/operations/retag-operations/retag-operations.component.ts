@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OperationsApiService } from '../operations-api.service';
 import { BudgetApiService } from '../../budget/budget-api.service';
@@ -8,6 +8,8 @@ import { NotificationService } from '../shared/notification.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
 import { OperationResultComponent } from '../shared/components/operation-result/operation-result.component';
 import { CriteriaExample } from '../shared/models/example.interface';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import { OperationResult } from '../shared/models/result.interface';
 
 @Component({
@@ -22,7 +24,7 @@ import { OperationResult } from '../shared/models/result.interface';
     TuiCheckbox,
     CriteriaFilterComponent,
     OperationResultComponent
-  ],
+  , TranslatePipe],
   templateUrl: './retag-operations.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./retag-operations.component.less']
@@ -33,6 +35,7 @@ export class RetagOperationsComponent {
   private readonly operationsApi = inject(OperationsApiService);
   private readonly budgetApi = inject(BudgetApiService);
   private readonly notificationService = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
 
   readonly budgetId: string = this.route.snapshot.params['budgetId'];
 
@@ -42,15 +45,15 @@ export class RetagOperationsComponent {
   currentCriteria = 'o => true';
   fromScratch = false;
 
-  criteriaExamples: CriteriaExample[] = [
-    { label: 'All operations:', code: 'o => true' },
-    { label: 'Specific year:', code: 'o => o.Timestamp.Year == 2023' },
-    { label: 'Contains text:', code: 'o => o.Description.Contains("groceries")' },
-    { label: 'Missing tags:', code: 'o => o.Tags.Count == 0' },
-    { label: 'Date range:', code: 'o => o.Timestamp >= DateTime.Parse("2023-01-01") && o.Timestamp < DateTime.Parse("2024-01-01")' },
-    { label: 'By amount range:', code: 'o => o.Amount.Amount >= -1000 && o.Amount.Amount <= -100' },
-    { label: 'Specific attribute:', code: 'o => o.Attributes.ContainsKey("category") && o.Attributes["category"] == "food"' }
-  ];
+  readonly criteriaExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.allOperations'), code: 'o => true' },
+    { label: this.i18n.translate('examples.specificYear'), code: 'o => o.Timestamp.Year == 2023' },
+    { label: this.i18n.translate('examples.containsText'), code: 'o => o.Description.Contains("groceries")' },
+    { label: this.i18n.translate('examples.missingTags'), code: 'o => o.Tags.Count == 0' },
+    { label: this.i18n.translate('examples.dateRange'), code: 'o => o.Timestamp >= DateTime.Parse("2023-01-01") && o.Timestamp < DateTime.Parse("2024-01-01")' },
+    { label: this.i18n.translate('examples.byAmountRange'), code: 'o => o.Amount.Amount >= -1000 && o.Amount.Amount <= -100' },
+    { label: this.i18n.translate('examples.specificAttribute'), code: 'o => o.Attributes.ContainsKey("category") && o.Attributes["category"] == "food"' }
+  ]);
 
   constructor() {
     this.loadBudgetVersion();
@@ -65,7 +68,7 @@ export class RetagOperationsComponent {
         }
       },
       error: (error: any) => {
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load budget');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('import.loadBudgetFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -73,14 +76,15 @@ export class RetagOperationsComponent {
 
   retagOperations(criteria: string): void {
     this.currentCriteria = criteria;
-    const action = this.fromScratch ? 'retag from scratch' : 'retag';
-    const confirmMessage = `Are you sure you want to ${action} all operations matching the criteria:\n\n${criteria}\n\n${this.fromScratch ? 'This will remove all existing tags and apply tagging criteria from the beginning.' : 'This will apply tagging criteria to operations that match.'}`;
+    const confirmMessage = this.fromScratch
+      ? this.i18n.translate('retag.confirmFromScratch', { criteria })
+      : this.i18n.translate('retag.confirm', { criteria });
 
     const confirmed = confirm(confirmMessage);
     if (!confirmed) return;
 
     if (!this.budgetVersion()) {
-      this.notificationService.showError('Budget version not loaded. Please try again.').subscribe();
+      this.notificationService.showError(this.i18n.translate('retag.versionNotLoaded')).subscribe();
       return;
     }
 
@@ -102,20 +106,20 @@ export class RetagOperationsComponent {
         });
 
         if (result.errors.length === 0) {
-          this.notificationService.showSuccess('Operations retagged successfully').subscribe();
+          this.notificationService.showSuccess(this.i18n.translate('retag.success')).subscribe();
           this.operationsApi.triggerRefresh(this.budgetId);
           // Reload budget version after successful retag
           this.loadBudgetVersion();
         } else {
           const errorMessage = result.errors.length > 5
-            ? `Retagging completed with ${result.errors.length} errors. Check the results below.`
-            : `Retagging completed with errors. See details below.`;
+            ? this.i18n.translate('retag.completedWithErrorsCount', { count: result.errors.length })
+            : this.i18n.translate('retag.completedWithErrors');
           this.notificationService.showError(errorMessage).subscribe();
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to retag operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('retag.failed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

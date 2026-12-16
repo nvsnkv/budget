@@ -1,0 +1,31 @@
+<button
+    tuiIconButton
+    appearance="icon"
+    size="s"
+    type="button"
+    data-testid="language-selector"
+    tuiDropdownAuto
+    [(tuiDropdownOpen)]="dropdownOpen"
+    [attr.aria-label]="'common.selectLanguage' | translate"
+    [tuiDropdown]="languages">
+    <tui-icon [icon]="'@tui.globe'" />
+</button>
+
+<ng-template #languages>
+    <tui-data-list role="menu" [emptyContent]="">
+        <tui-opt-group>
+            @for (option of options; track option.locale) {
+                <button
+                    tuiOption
+                    type="button"
+                    [attr.data-testid]="'language-option-' + option.locale"
+                    (click)="select(option.locale)">
+                    <span>{{ option.name }}</span>
+                    @if (locale() === option.locale) {
+                        <span class="language-check" data-testid="language-active-check">✓</span>
+                    }
+                </button>
+            }
+        </tui-opt-group>
+    </tui-data-list>
+</ng-template>

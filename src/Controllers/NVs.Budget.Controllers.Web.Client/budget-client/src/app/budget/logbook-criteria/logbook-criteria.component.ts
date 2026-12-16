@@ -18,12 +18,14 @@ import { TuiChip, TuiTextarea } from '@taiga-ui/kit';
 import { BudgetApiService } from '../budget-api.service';
 import { BudgetNotificationsService } from '../shared/budget-notifications.service';
 import { LogbookCriteriaResponse } from '../models';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 /** Screen for editing logbook (aggregation) criteria of a budget. */
 @Component({
   selector: 'app-logbook-criteria',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle, TuiChip, TuiTextarea],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle, TuiChip, TuiTextarea, TranslatePipe],
   templateUrl: './logbook-criteria.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../shared/styles/screen.less', './logbook-criteria.component.less']
@@ -33,6 +35,7 @@ export class LogbookCriteriaComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly notifications = inject(BudgetNotificationsService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly budgetId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('budgetId') ?? '')),
@@ -118,7 +121,7 @@ export class LogbookCriteriaComponent {
 
   protected removeLogbookCriteria(index: number): void {
     if (this.logbookCriteriaCollection.length <= 1) {
-      this.notifications.showError('At least one LogbookCriteria is required.');
+      this.notifications.showError(this.i18n.translate('logbookCriteria.atLeastOneRequired'));
       return;
     }
 
@@ -262,11 +265,11 @@ export class LogbookCriteriaComponent {
       next: () => {
         this.saving.set(false);
         this.isEditMode.set(false);
-        this.notifications.showSuccess('Logbook criteria saved');
+        this.notifications.showSuccess(this.i18n.translate('logbookCriteria.savedSuccess'));
       },
       error: error => {
         this.saving.set(false);
-        this.notifications.handleError(error, 'Failed to save logbook criteria');
+        this.notifications.handleError(error, this.i18n.translate('logbookCriteria.saveFailed'));
       }
     });
   }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TuiButton, TuiLoader, TuiTitle, TuiLabel, TuiDropdown, TuiInput } from '@taiga-ui/core';
@@ -12,11 +12,15 @@ import { CriteriaFilterComponent } from '../shared/components/criteria-filter/cr
 import { OperationsTableComponent } from '../operations-table/operations-table.component';
 import { AttributesEditorComponent } from '../shared/components/attributes-editor/attributes-editor.component';
 import { CriteriaExample } from '../shared/models/example.interface';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 
 @Component({
   selector: 'app-bulk-changes',
   standalone: true,
-  imports: [    FormsModule,
+  imports: [
+    FormsModule,
     ReactiveFormsModule,
     TuiButton,
     TuiLoader,
@@ -26,24 +30,28 @@ import { CriteriaExample } from '../shared/models/example.interface';
     TuiDropdown,
     CriteriaFilterComponent,
     OperationsTableComponent,
-    AttributesEditorComponent
+    AttributesEditorComponent,
+    TranslatePipe,
+    TranslatePluralPipe
   ],
   templateUrl: './bulk-changes.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./bulk-changes.component.less']
 })
 export class BulkChangesComponent {
+  private readonly i18n = inject(I18nService);
+
   readonly budgetId: string;
   isLoading = signal(false);
   operations = signal<OperationResponse[]>([]);
 
   currentCriteria = 'o => true';
-  criteriaExamples: CriteriaExample[] = [
-    { label: 'All operations:', code: 'o => true' },
-    { label: 'Specific year:', code: 'o => o.Timestamp.Year == 2023' },
-    { label: 'Contains text:', code: 'o => o.Description.Contains("groceries")' },
-    { label: 'Specific tag:', code: 'o => o.Tags.Any(t => t.Value == "food")' }
-  ];
+  readonly criteriaExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.allOperations'), code: 'o => true' },
+    { label: this.i18n.translate('examples.specificYear'), code: 'o => o.Timestamp.Year == 2023' },
+    { label: this.i18n.translate('examples.containsText'), code: 'o => o.Description.Contains("groceries")' },
+    { label: this.i18n.translate('examples.specificTag'), code: 'o => o.Tags.Any(t => t.Value == "food")' }
+  ]);
 
   tagsToAdd = '';
   tagsToRemove = '';
@@ -79,7 +87,7 @@ export class BulkChangesComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.loadFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -133,17 +141,17 @@ export class BulkChangesComponent {
         this.isLoading.set(false);
 
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
           this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? updatedOperations.length;
-          this.notificationService.showSuccess(`Updated ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.updated', count)).subscribe();
           this.operations.set([]); // Clear list after successful save
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.updateFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

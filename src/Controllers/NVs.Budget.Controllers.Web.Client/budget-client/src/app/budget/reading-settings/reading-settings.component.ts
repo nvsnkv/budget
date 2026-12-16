@@ -8,6 +8,8 @@ import { TuiButton, TuiDialogService, TuiLoader, TuiTitle, TuiLabel, TuiDataList
 import {
   TuiAccordion
 } from '@taiga-ui/kit';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-reading-settings',
@@ -21,7 +23,8 @@ import {
     TuiAccordion,
     TuiTitle,
     TuiDataList,
-    TuiExpand
+    TuiExpand,
+    TranslatePipe
   ],
   templateUrl: './reading-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +52,8 @@ export class ReadingSettingsComponent {
     private router: Router,
     private apiService: BudgetApiService,
     private fb: FormBuilder,
-    private dialogService: TuiDialogService
+    private dialogService: TuiDialogService,
+    private i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -70,7 +74,7 @@ export class ReadingSettingsComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        this.handleError(error, 'Failed to load reading settings');
+        this.handleError(error, this.i18n.translate('readingSettings.loadFailed'));
       }
     });
   }
@@ -232,18 +236,18 @@ export class ReadingSettingsComponent {
         this.isEditMode.set(false);
         this.isAddingNew.set(false);
         this.editingPattern.set(null);
-        this.showSuccess('Settings saved successfully');
+        this.showSuccess(this.i18n.translate('readingSettings.savedSuccess'));
         this.loadSettings();
       },
       error: (error) => {
         this.isLoading.set(false);
-        this.handleError(error, 'Failed to save settings');
+        this.handleError(error, this.i18n.translate('readingSettings.saveFailed'));
       }
     });
   }
 
   deletePattern(pattern: string): void {
-    if (!confirm(`Are you sure you want to delete the pattern "${pattern}"?`)) {
+    if (!confirm(this.i18n.translate('readingSettings.deletePatternConfirmation', { pattern }))) {
       return;
     }
 
@@ -254,12 +258,12 @@ export class ReadingSettingsComponent {
     this.apiService.updateReadingSettings(this.budgetId, updatedSettings).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.showSuccess('Pattern deleted successfully');
+        this.showSuccess(this.i18n.translate('readingSettings.patternDeleted'));
         this.loadSettings();
       },
       error: (error) => {
         this.isLoading.set(false);
-        this.handleError(error, 'Failed to delete pattern');
+        this.handleError(error, this.i18n.translate('readingSettings.deletePatternFailed'));
       }
     });
   }
@@ -291,7 +295,7 @@ export class ReadingSettingsComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        this.handleError(error, 'Failed to download YAML');
+        this.handleError(error, this.i18n.translate('budgetDetail.downloadYamlFailed'));
       }
     });
   }
@@ -308,7 +312,7 @@ export class ReadingSettingsComponent {
       reader.onload = (e) => {
         const yamlContent = e.target?.result as string;
         if (!yamlContent) {
-          this.handleError({}, 'Failed to read file content');
+          this.handleError({}, this.i18n.translate('budgetDetail.readFileFailed'));
           return;
         }
 
@@ -316,12 +320,12 @@ export class ReadingSettingsComponent {
         this.apiService.uploadReadingSettingsYaml(this.budgetId, yamlContent).subscribe({
           next: () => {
             this.isLoading.set(false);
-            this.showSuccess('Reading settings updated successfully from YAML');
+            this.showSuccess(this.i18n.translate('readingSettings.yamlImported'));
             this.loadSettings();
           },
           error: (error) => {
             this.isLoading.set(false);
-            this.handleError(error, 'Failed to upload YAML');
+            this.handleError(error, this.i18n.translate('budgetDetail.uploadYamlFailed'));
           }
         });
       };
@@ -332,7 +336,7 @@ export class ReadingSettingsComponent {
 
   private showSuccess(message: string): void {
     this.dialogService
-      .open(message, { label: 'Success', size: 's' })
+      .open(message, { label: this.i18n.translate('notifications.success'), size: 's' })
       .subscribe();
   }
 
@@ -351,7 +355,7 @@ export class ReadingSettingsComponent {
     }
 
     this.dialogService
-      .open(errorMessage, { label: 'Error', size: 'm' })
+      .open(errorMessage, { label: this.i18n.translate('notifications.error'), size: 'm' })
       .subscribe();
   }
 }

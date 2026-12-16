@@ -7,6 +7,8 @@ import { TuiButton, TuiLoader, TuiTitle } from '@taiga-ui/core';
 import { BudgetApiService } from '../budget-api.service';
 import { BudgetNotificationsService } from '../shared/budget-notifications.service';
 import { TaggingCriterionResponse } from '../models';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 /**
  * Screen for editing budget tagging criteria as a compact table:
@@ -15,7 +17,7 @@ import { TaggingCriterionResponse } from '../models';
 @Component({
   selector: 'app-tagging-criteria',
   standalone: true,
-  imports: [ReactiveFormsModule, TuiButton, TuiLoader, TuiTitle],
+  imports: [ReactiveFormsModule, TuiButton, TuiLoader, TuiTitle, TranslatePipe],
   templateUrl: './tagging-criteria.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../shared/styles/screen.less', './tagging-criteria.component.less']
@@ -25,6 +27,7 @@ export class TaggingCriteriaComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly notifications = inject(BudgetNotificationsService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly budgetId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('budgetId') ?? '')),
@@ -103,11 +106,11 @@ export class TaggingCriteriaComponent {
     }).subscribe({
       next: () => {
         this.saving.set(false);
-        this.notifications.showSuccess('Tagging criteria saved');
+        this.notifications.showSuccess(this.i18n.translate('tagging.savedSuccess'));
       },
       error: error => {
         this.saving.set(false);
-        this.notifications.handleError(error, 'Failed to save tagging criteria');
+        this.notifications.handleError(error, this.i18n.translate('tagging.saveFailed'));
       }
     });
   }

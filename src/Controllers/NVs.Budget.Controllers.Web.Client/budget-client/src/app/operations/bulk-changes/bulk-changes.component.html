@@ -2,47 +2,47 @@
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="bulk-changes-card">
       <div class="header">
-        <h2 tuiTitle size="l">Bulk Changes</h2>
+        <h2 tuiTitle size="l">{{ 'bulkChanges.title' | translate }}</h2>
         <button tuiButton type="button" appearance="flat" size="m" (click)="goBack()">
-          Back to Operations
+          {{ 'manualImport.backToOperations' | translate }}
         </button>
       </div>
 
       <div class="config-panel">
-        <h3 tuiTitle size="m">1. Modification Rules</h3>
+        <h3 tuiTitle size="m">{{ 'bulkChanges.step1' | translate }}</h3>
         
         <div class="rules-grid">
           <div class="rule-section">
-            <h4 tuiTitle size="s">Tags</h4>
+            <h4 tuiTitle size="s">{{ 'bulkChanges.tags' | translate }}</h4>
             <tui-textfield>
-              <label tuiLabel>Tags to Add (comma-separated)</label>
-              <input tuiInput type="text" [(ngModel)]="tagsToAdd" placeholder="e.g. food, expense" />
+              <label tuiLabel>{{ 'bulkChanges.tagsToAdd' | translate }}</label>
+              <input tuiInput type="text" [(ngModel)]="tagsToAdd" [placeholder]="'bulkChanges.tagsToAddPlaceholder' | translate" />
             </tui-textfield>
             
             <tui-textfield class="mt-2">
-              <label tuiLabel>Tags to Remove (comma-separated)</label>
-              <input tuiInput type="text" [(ngModel)]="tagsToRemove" placeholder="e.g. temporary, to-review" />
+              <label tuiLabel>{{ 'bulkChanges.tagsToRemove' | translate }}</label>
+              <input tuiInput type="text" [(ngModel)]="tagsToRemove" [placeholder]="'bulkChanges.tagsToRemovePlaceholder' | translate" />
             </tui-textfield>
           </div>
 
           <div class="rule-section">
-            <h4 tuiTitle size="s">Attributes</h4>
-            <label tuiLabel>Attributes to Set/Update</label>
+            <h4 tuiTitle size="s">{{ 'bulkChanges.attributes' | translate }}</h4>
+            <label tuiLabel>{{ 'bulkChanges.attributesToSet' | translate }}</label>
             <app-attributes-editor [(model)]="attributesToAdd"></app-attributes-editor>
             
             <tui-textfield class="mt-2">
-              <label tuiLabel>Attributes to Remove (comma-separated)</label>
-              <input tuiInput type="text" [(ngModel)]="attributesToRemove" placeholder="e.g. originalCategory, source" />
+              <label tuiLabel>{{ 'bulkChanges.attributesToRemove' | translate }}</label>
+              <input tuiInput type="text" [(ngModel)]="attributesToRemove" [placeholder]="'bulkChanges.attributesToRemovePlaceholder' | translate" />
             </tui-textfield>
           </div>
         </div>
       </div>
 
       <div class="filter-section">
-        <h3 tuiTitle size="m">2. Filter Operations & Apply</h3>
+        <h3 tuiTitle size="m">{{ 'bulkChanges.step2' | translate }}</h3>
         <app-criteria-filter
           [initialCriteria]="currentCriteria"
-          [examples]="criteriaExamples"
+          [examples]="criteriaExamples()"
           [showExamplesInitially]="false"
           (criteriaSubmitted)="loadAndApply($event)">
         </app-criteria-filter>
@@ -50,8 +50,8 @@
 
       <div class="operations-section" [hidden]="operations.length === 0">
         <div class="section-header">
-          <h3 tuiTitle size="m">3. Review and Save</h3>
-          <p>Loaded {{ operations().length }} operations and applied changes. Please review and click "Save all edits" in the table.</p>
+          <h3 tuiTitle size="m">{{ 'bulkChanges.step3' | translate }}</h3>
+          <p>{{ 'bulkChanges.reviewHint' | translatePlural: operations().length }}</p>
         </div>
         <app-operations-table
           [operations]="operations()"

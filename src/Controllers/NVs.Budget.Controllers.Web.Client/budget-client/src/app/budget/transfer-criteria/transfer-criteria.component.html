@@ -1,26 +1,26 @@
 <div class="screen-container">
   @if (loading()) {
     <tui-loader [loading]="true">
-      <div class="loading-placeholder">Loading budget...</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
     </tui-loader>
   } @else if (loadFailed()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Failed to load budget.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loadFailed' | translate }}</div>
       <div class="retry-actions">
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">Retry</button>
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">{{ 'common.retry' | translate }}</button>
       </div>
     </div>
   } @else if (notFound()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Budget not found or access denied.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.notFound' | translate }}</div>
     </div>
   } @else {
     <tui-loader [overlay]="true" [loading]="saving()">
       <div class="screen-card">
         <div class="screen-header">
           <div class="screen-title">
-            <h2 tuiTitle size="l">Transfer Criteria</h2>
-            <p class="screen-subtitle">{{ budget()!.name }} — rules that detect transfers between accounts</p>
+            <h2 tuiTitle size="l">{{ 'transfer.title' | translate }}</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — {{ 'transfer.subtitle' | translate }}</p>
           </div>
           <div class="header-actions">
             @if (isEditMode()) {
@@ -30,7 +30,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="addRow()">
-                + Add Criterion
+                {{ 'tagging.addCriterion' | translate }}
               </button>
               <button
                 tuiButton
@@ -39,7 +39,7 @@
                 size="m"
                 [disabled]="form.invalid || saving()"
                 (click)="save()">
-                Save
+                {{ 'common.save' | translate }}
               </button>
               <button
                 tuiButton
@@ -48,7 +48,7 @@
                 size="m"
                 [disabled]="saving()"
                 (click)="cancelEdit()">
-                Cancel
+                {{ 'common.cancel' | translate }}
               </button>
             } @else {
               <button
@@ -57,7 +57,7 @@
                 appearance="primary"
                 size="m"
                 (click)="startEdit()">
-                Edit Criteria
+                {{ 'transfer.editCriteria' | translate }}
               </button>
             }
           </div>
@@ -66,7 +66,7 @@
         @if (isEditMode()) {
           @if (rows.length === 0) {
             <div class="empty-state">
-              No transfer criteria. Add one to let budget detect transfers between your accounts automatically.
+              {{ 'transfer.emptyState' | translate }}
             </div>
           } @else {
             <form [formGroup]="form">
@@ -74,19 +74,19 @@
                 @for (row of rows.controls; track $index; let i = $index) {
                   <div class="criterion-card" [formGroupName]="i">
                     <div class="criterion-header">
-                      <span>Transfer Criterion {{ i + 1 }}</span>
+                      <span>{{ 'transfer.criterionNumber' | translate: {index: i + 1} }}</span>
                       <button
                         tuiButton
                         type="button"
                         appearance="destructive"
                         size="xs"
                         (click)="removeRow(i)">
-                        Remove
+                        {{ 'common.remove' | translate }}
                       </button>
                     </div>
 
                     <label class="field-label">
-                      Accuracy
+                      {{ 'transfer.accuracy' | translate }}
                       <select class="tui-select" formControlName="accuracy">
                         @for (option of accuracyOptions; track option) {
                           <option [value]="option">{{ option }}</option>
@@ -95,21 +95,21 @@
                     </label>
 
                     <label class="field-label">
-                      Comment
+                      {{ 'transfer.comment' | translate }}
                       <input
                         class="field-input"
                         type="text"
                         formControlName="comment"
-                        placeholder="Human-readable description of the transfer rule" />
+                        [placeholder]="'transfer.commentPlaceholder' | translate" />
                     </label>
 
                     <label class="field-label">
-                      Criterion Expression
+                      {{ 'transfer.criterionExpression' | translate }}
                       <textarea
                         class="field-input code-input"
                         formControlName="criterion"
                         rows="3"
-                        placeholder="e.g. o => o.Amount.Amount < 0"></textarea>
+                        [placeholder]="'transfer.criterionPlaceholder' | translate"></textarea>
                     </label>
                   </div>
                 }
@@ -119,22 +119,22 @@
         } @else {
           @if (budget()!.transferCriteria.length === 0) {
             <div class="empty-state">
-              No transfer criteria configured. Edit criteria to start detecting transfers between accounts.
+              {{ 'transfer.emptyStateView' | translate }}
             </div>
           } @else {
             <div class="criteria-list">
               @for (criterion of budget()!.transferCriteria; track $index) {
                 <div class="criterion-card">
                   <div class="criterion-header">
-                    <span>Transfer Criterion {{ $index + 1 }}</span>
+                    <span>{{ 'transfer.criterionNumber' | translate: {index: $index + 1} }}</span>
                     <span tuiChip size="s">{{ criterion.accuracy }}</span>
                   </div>
                   <div class="criterion-row">
-                    <span class="criterion-label">Comment:</span>
+                    <span class="criterion-label">{{ 'transfer.comment' | translate }}:</span>
                     <span class="criterion-value">{{ criterion.comment }}</span>
                   </div>
                   <div class="criterion-row">
-                    <span class="criterion-label">Criterion:</span>
+                    <span class="criterion-label">{{ 'transfer.criterion' | translate }}:</span>
                     <code class="criterion-value">{{ criterion.criterion }}</code>
                   </div>
                 </div>

@@ -1,16 +1,13 @@
 <div class="import-container">
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="import-card">
-      <h2 tuiTitle size="l">Import Operations</h2>
+      <h2 tuiTitle size="l">{{ 'import.title' | translate }}</h2>
       
       @if (budget()) {
         <form [formGroup]="importForm" class="import-form">
           <div class="form-section">
-            <h3 tuiTitle size="m">Upload CSV File</h3>
-            <p class="help-text">
-              The CSV file will be parsed using the reading settings configured for this budget().
-              Make sure you have configured the reading settings before importing.
-            </p>
+            <h3 tuiTitle size="m">{{ 'import.uploadCsv' | translate }}</h3>
+            <p class="help-text">{{ 'import.uploadCsvHint' | translate }}</p>
             
             <div class="file-input-container">
               <input 
@@ -26,7 +23,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="fileInput.click()">
-                Choose CSV File
+                {{ 'import.chooseFile' | translate }}
               </button>
               @if (selectedFile(); as file) {
                 <span class="file-selected">✓ {{ file.name }}</span>
@@ -36,22 +33,20 @@
 
           <div class="form-section">
             <tui-textfield>
-              <label tuiLabel>File Pattern (Optional)</label>
+              <label tuiLabel>{{ 'import.filePattern' | translate }}</label>
               <input 
                 tuiInput 
                 formControlName="filePattern" 
                 type="text" 
-                placeholder="e.g., .*\.csv or specific pattern"
+                [placeholder]="'import.filePatternPlaceholder' | translate"
               />
             </tui-textfield>
-            <p class="help-text">
-              Regex pattern to match reading settings. Leave empty to auto-match by filename.
-            </p>
+            <p class="help-text">{{ 'import.filePatternHint' | translate }}</p>
           </div>
 
           <div class="form-section">
             <tui-textfield tuiChevron>
-              <label tuiLabel>Transfer Confidence Level</label>
+              <label tuiLabel>{{ 'import.transferConfidence' | translate }}</label>
               <input
                 tuiSelect
                 formControlName="transferConfidenceLevel"
@@ -62,9 +57,7 @@
                 [items]="confidenceItems"
               />
             </tui-textfield>
-            <p class="help-text">
-              Confidence threshold for automatic transfer detection. Exact matches only by default; choose Likely to include probable matches.
-            </p>
+            <p class="help-text">{{ 'import.transferConfidenceHint' | translate }}</p>
           </div>
 
           <div class="form-actions">
@@ -75,7 +68,7 @@
               size="m"
               [disabled]="!selectedFile() || isLoading()"
               (click)="importCsv()">
-              Import Operations
+              {{ 'import.importButton' | translate }}
             </button>
           </div>
         </form>
@@ -87,7 +80,7 @@
           </app-import-result-view>
         }
       } @else {
-        <div class="loading-placeholder">Loading budget()...</div>
+        <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
       }
     </div>
   </tui-loader>

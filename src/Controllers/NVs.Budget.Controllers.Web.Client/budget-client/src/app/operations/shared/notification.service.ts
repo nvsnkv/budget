@@ -1,16 +1,19 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { TuiDialogService } from '@taiga-ui/core';
 import { Observable } from 'rxjs';
+
+import { I18nService } from '../../i18n/i18n.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationService {
-  constructor(private dialogService: TuiDialogService) {}
+  private readonly dialogService = inject(TuiDialogService);
+  private readonly i18n = inject(I18nService);
 
   showError(message: string): Observable<any> {
     return this.dialogService.open(message, {
-      label: 'Error',
+      label: this.i18n.translate('notifications.error'),
       size: 'm',
       closable: true,
       dismissible: true
@@ -19,7 +22,7 @@ export class NotificationService {
 
   showSuccess(message: string): Observable<any> {
     return this.dialogService.open(message, {
-      label: 'Success',
+      label: this.i18n.translate('notifications.success'),
       size: 's',
       closable: true,
       dismissible: true
@@ -28,17 +31,17 @@ export class NotificationService {
 
   showWarning(message: string): Observable<any> {
     return this.dialogService.open(message, {
-      label: 'Warning',
+      label: this.i18n.translate('notifications.warning'),
       size: 'm',
       closable: true,
       dismissible: true
     });
   }
 
-  confirm(message: string, title: string = 'Confirm'): Observable<boolean> {
+  confirm(message: string, title?: string): Observable<boolean> {
     return new Observable(observer => {
       this.dialogService.open(message, {
-        label: title,
+        label: title ?? this.i18n.translate('notifications.confirm'),
         size: 'm',
         closable: true,
         dismissible: true
@@ -57,15 +60,14 @@ export class NotificationService {
 
   handleError(error: any, defaultMessage: string): string {
     let errorMessage = defaultMessage;
-    
+
     if (error.status === 400 && Array.isArray(error.error)) {
       const errors = error.error as any[];
       errorMessage = errors.map(e => e.message || e).join('; ');
     } else if (error.error?.message) {
       errorMessage = error.error.message;
     }
-    
+
     return errorMessage;
   }
 }
-

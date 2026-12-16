@@ -8,6 +8,8 @@ import { TuiChip } from '@taiga-ui/kit';
 import { BudgetApiService } from '../budget-api.service';
 import { BudgetNotificationsService } from '../shared/budget-notifications.service';
 import { ChangeBudgetOwnersRequest, Owner } from '../models';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 /**
  * Basic budget details: name, owners, YAML import/export and deletion.
@@ -16,7 +18,7 @@ import { ChangeBudgetOwnersRequest, Owner } from '../models';
 @Component({
   selector: 'app-budget-detail',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, RouterLink, TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle, TuiChip],
+  imports: [FormsModule, ReactiveFormsModule, RouterLink, TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle, TuiChip, TranslatePipe],
   templateUrl: './budget-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['../shared/styles/screen.less', './budget-detail.component.less']
@@ -27,6 +29,7 @@ export class BudgetDetailComponent {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly notifications = inject(BudgetNotificationsService);
+  private readonly i18n = inject(I18nService);
 
   protected readonly budgetId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('budgetId') ?? '')),
@@ -64,7 +67,7 @@ export class BudgetDetailComponent {
       next: owners => this.availableOwners.set(owners),
       error: error => {
         console.error('Error fetching owners:', error);
-        this.notifications.showError('Failed to load owners list');
+        this.notifications.showError(this.i18n.translate('budgetDetail.ownersLoadFailed'));
       }
     });
   }
@@ -102,11 +105,11 @@ export class BudgetDetailComponent {
       next: () => {
         this.isLoading.set(false);
         this.cancelNameEdit();
-        this.notifications.showSuccess('Budget renamed successfully');
+        this.notifications.showSuccess(this.i18n.translate('budgetDetail.renamedSuccess'));
       },
       error: error => {
         this.isLoading.set(false);
-        this.notifications.handleError(error, 'Failed to rename budget');
+        this.notifications.handleError(error, this.i18n.translate('budgetDetail.renameFailed'));
       }
     });
   }
@@ -147,7 +150,7 @@ export class BudgetDetailComponent {
 
     const ownerIds = Array.from(this.selectedOwnerIds());
     if (ownerIds.length === 0) {
-      this.notifications.showError('Please select at least one owner.');
+      this.notifications.showError(this.i18n.translate('budgetDetail.selectAtLeastOneOwner'));
       return;
     }
 
@@ -164,11 +167,11 @@ export class BudgetDetailComponent {
       next: () => {
         this.isLoading.set(false);
         this.isOwnersEditMode.set(false);
-        this.notifications.showSuccess('Budget owners updated successfully');
+        this.notifications.showSuccess(this.i18n.translate('budgetDetail.ownersUpdatedSuccess'));
       },
       error: error => {
         this.isLoading.set(false);
-        this.notifications.handleError(error, 'Failed to update budget owners');
+        this.notifications.handleError(error, this.i18n.translate('budgetDetail.ownersUpdateFailed'));
       }
     });
   }
@@ -181,7 +184,7 @@ export class BudgetDetailComponent {
       return;
     }
     if (this.selectedYamlScope === 'logbook' && !this.effectiveYamlLogbookName()) {
-      this.notifications.showError('Please select a logbook criteria to export.');
+      this.notifications.showError(this.i18n.translate('budgetDetail.selectLogbookToExport'));
       return;
     }
 
@@ -205,7 +208,7 @@ export class BudgetDetailComponent {
         document.body.removeChild(a);
       },
       error: error => {
-        this.notifications.handleError(error, 'Failed to download YAML');
+        this.notifications.handleError(error, this.i18n.translate('budgetDetail.downloadYamlFailed'));
       }
     });
   }
@@ -216,7 +219,7 @@ export class BudgetDetailComponent {
       return;
     }
     if (this.selectedYamlScope === 'logbook' && !this.effectiveYamlLogbookName()) {
-      this.notifications.showError('Please select a logbook criteria to import.');
+      this.notifications.showError(this.i18n.translate('budgetDetail.selectLogbookToImport'));
       return;
     }
 
@@ -233,7 +236,7 @@ export class BudgetDetailComponent {
       reader.onload = e => {
         const yamlContent = e.target?.result as string;
         if (!yamlContent) {
-          this.notifications.showError('Failed to read file content');
+          this.notifications.showError(this.i18n.translate('budgetDetail.readFileFailed'));
           return;
         }
 
@@ -249,16 +252,16 @@ export class BudgetDetailComponent {
         upload$.subscribe({
           next: () => {
             this.isLoading.set(false);
-            this.notifications.showSuccess('YAML imported successfully');
+            this.notifications.showSuccess(this.i18n.translate('budgetDetail.yamlImported'));
           },
           error: error => {
             this.isLoading.set(false);
-            this.notifications.handleError(error, 'Failed to upload YAML');
+            this.notifications.handleError(error, this.i18n.translate('budgetDetail.uploadYamlFailed'));
           }
         });
       };
       reader.onerror = () => {
-        this.notifications.showError('Failed to read file');
+        this.notifications.showError(this.i18n.translate('budgetDetail.readFileFailed'));
       };
       reader.readAsText(file);
     };
@@ -273,18 +276,18 @@ export class BudgetDetailComponent {
       return;
     }
 
-    const confirmed = confirm('Are you sure you want to delete this budget? This action cannot be undone.');
+    const confirmed = confirm(this.i18n.translate('budgetDetail.deleteConfirmation'));
     if (confirmed) {
       this.isLoading.set(true);
       this.api.removeBudget(budget.id, budget.version).subscribe({
         next: () => {
           this.isLoading.set(false);
-          this.notifications.showSuccess('Budget deleted successfully');
+          this.notifications.showSuccess(this.i18n.translate('index.budgetDeleted'));
           this.router.navigate(['/']);
         },
         error: error => {
           this.isLoading.set(false);
-          this.notifications.handleError(error, 'Failed to delete budget');
+          this.notifications.handleError(error, this.i18n.translate('index.deleteFailed'));
         }
       });
     }

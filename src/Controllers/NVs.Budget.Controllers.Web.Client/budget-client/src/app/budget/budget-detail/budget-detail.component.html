@@ -1,18 +1,18 @@
 <div class="screen-container">
   @if (loading()) {
     <tui-loader [loading]="true">
-      <div class="loading-placeholder">Loading budget...</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
     </tui-loader>
   } @else if (loadFailed()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Failed to load budget.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loadFailed' | translate }}</div>
       <div class="retry-actions">
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">Retry</button>
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">{{ 'common.retry' | translate }}</button>
       </div>
     </div>
   } @else if (notFound()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Budget not found or access denied.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.notFound' | translate }}</div>
     </div>
   } @else {
     <tui-loader [overlay]="true" [loading]="isLoading()">
@@ -21,7 +21,7 @@
         <div class="screen-header">
           <div class="screen-title">
             <h2 tuiTitle size="l">{{ budget()!.name }}</h2>
-            <p class="screen-subtitle">Basic settings of the budget</p>
+            <p class="screen-subtitle">{{ 'budgetDetail.subtitle' | translate }}</p>
           </div>
           <div class="header-actions">
             @if (!isNameEditMode() && !isOwnersEditMode()) {
@@ -31,7 +31,7 @@
                 appearance="destructive"
                 size="m"
                 (click)="deleteBudget()">
-                Delete Budget
+                {{ 'budgetDetail.deleteBudget' | translate }}
               </button>
             }
           </div>
@@ -41,11 +41,11 @@
         <div class="budget-info-section">
           <div class="info-grid">
             <div class="info-item">
-              <label class="info-label">Budget ID:</label>
+              <label class="info-label">{{ 'budgetDetail.budgetId' | translate }}</label>
               <code class="info-value">{{ budget()!.id }}</code>
             </div>
             <div class="info-item">
-              <label class="info-label">Version:</label>
+              <label class="info-label">{{ 'budgetDetail.version' | translate }}</label>
               <code class="info-value">{{ budget()!.version }}</code>
             </div>
           </div>
@@ -54,7 +54,7 @@
         <!-- Budget Name -->
         <section class="details-section">
           <div class="section-header-row">
-            <h3 tuiTitle size="m">Name</h3>
+            <h3 tuiTitle size="m">{{ 'budgetDetail.name' | translate }}</h3>
             @if (!isNameEditMode()) {
               <button
                 tuiButton
@@ -62,7 +62,7 @@
                 appearance="secondary"
                 size="s"
                 (click)="startNameEdit()">
-                Rename
+                {{ 'budgetDetail.rename' | translate }}
               </button>
             }
           </div>
@@ -70,7 +70,7 @@
           @if (isNameEditMode() && nameForm) {
             <form [formGroup]="nameForm" class="inline-form" (ngSubmit)="saveName()">
               <tui-textfield>
-                <label tuiLabel>Budget Name</label>
+                <label tuiLabel>{{ 'budgetDetail.budgetName' | translate }}</label>
                 <input tuiInput formControlName="name" type="text" />
               </tui-textfield>
               <div class="form-actions">
@@ -80,7 +80,7 @@
                   appearance="primary"
                   size="m"
                   [disabled]="nameForm.invalid || isLoading()">
-                  Save
+                  {{ 'common.save' | translate }}
                 </button>
                 <button
                   tuiButton
@@ -88,7 +88,7 @@
                   appearance="flat"
                   size="m"
                   (click)="cancelNameEdit()">
-                  Cancel
+                  {{ 'common.cancel' | translate }}
                 </button>
               </div>
             </form>
@@ -100,7 +100,7 @@
         <!-- Owners -->
         <section class="details-section">
           <div class="section-header-row">
-            <h3 tuiTitle size="m">Owners</h3>
+            <h3 tuiTitle size="m">{{ 'budgetDetail.owners' | translate }}</h3>
             @if (!isOwnersEditMode() && !isNameEditMode()) {
               <button
                 tuiButton
@@ -108,7 +108,7 @@
                 appearance="secondary"
                 size="s"
                 (click)="toggleOwnersEdit()">
-                Share Budget
+                {{ 'budgetDetail.shareBudget' | translate }}
               </button>
             }
           </div>
@@ -121,7 +121,7 @@
 
           @if (isOwnersEditMode()) {
             <div class="owners-edit">
-              <p class="owners-hint">Select owners that can access this budget.</p>
+              <p class="owners-hint">{{ 'budgetDetail.ownersHint' | translate }}</p>
               @if (availableOwners().length > 0) {
                 <div class="owners-checkboxes">
                   @for (owner of availableOwners(); track owner.id) {
@@ -135,7 +135,7 @@
                   }
                 </div>
               } @else {
-                <div class="owners-empty">No owners available to share.</div>
+                <div class="owners-empty">{{ 'budgetDetail.noOwners' | translate }}</div>
               }
               <div class="form-actions">
                 <button
@@ -145,7 +145,7 @@
                   size="m"
                   [disabled]="isLoading() || selectedOwnerIds().size === 0"
                   (click)="saveOwners()">
-                  Save Owners
+                  {{ 'budgetDetail.saveOwners' | translate }}
                 </button>
                 <button
                   tuiButton
@@ -153,7 +153,7 @@
                   appearance="flat"
                   size="m"
                   (click)="cancelOwnersEdit()">
-                  Cancel
+                  {{ 'common.cancel' | translate }}
                 </button>
               </div>
             </div>
@@ -163,24 +163,24 @@
         <!-- Criteria screens -->
         <section class="details-section">
           <div class="section-header-row">
-            <h3 tuiTitle size="m">Criteria</h3>
+            <h3 tuiTitle size="m">{{ 'budgetDetail.criteria' | translate }}</h3>
           </div>
-          <p class="section-hint">Each kind of criteria is configured on its own screen.</p>
+          <p class="section-hint">{{ 'budgetDetail.criteriaHint' | translate }}</p>
           <div class="criteria-links">
             <a class="criteria-link" [routerLink]="['/budget', budgetId(), 'details', 'tagging']">
-              <span class="criteria-link-title">Tagging Criteria</span>
-              <span class="criteria-link-count">{{ budget()!.taggingCriteria.length }} configured</span>
-              <span class="criteria-link-description">Assign tags to operations</span>
+              <span class="criteria-link-title">{{ 'budgetDetail.taggingTitle' | translate }}</span>
+              <span class="criteria-link-count">{{ 'budgetDetail.configuredCount' | translate: {count: budget()!.taggingCriteria.length} }}</span>
+              <span class="criteria-link-description">{{ 'budgetDetail.taggingDescription' | translate }}</span>
             </a>
             <a class="criteria-link" [routerLink]="['/budget', budgetId(), 'details', 'transfers']">
-              <span class="criteria-link-title">Transfer Criteria</span>
-              <span class="criteria-link-count">{{ budget()!.transferCriteria.length }} configured</span>
-              <span class="criteria-link-description">Detect transfers between accounts</span>
+              <span class="criteria-link-title">{{ 'budgetDetail.transferTitle' | translate }}</span>
+              <span class="criteria-link-count">{{ 'budgetDetail.configuredCount' | translate: {count: budget()!.transferCriteria.length} }}</span>
+              <span class="criteria-link-description">{{ 'budgetDetail.transferDescription' | translate }}</span>
             </a>
             <a class="criteria-link" [routerLink]="['/budget', budgetId(), 'details', 'logbook']">
-              <span class="criteria-link-title">Logbook Criteria</span>
-              <span class="criteria-link-count">{{ (budget()!.logbookCriteria ?? []).length }} configured</span>
-              <span class="criteria-link-description">Aggregate expenses month-to-month</span>
+              <span class="criteria-link-title">{{ 'budgetDetail.logbookTitle' | translate }}</span>
+              <span class="criteria-link-count">{{ 'budgetDetail.configuredCount' | translate: {count: (budget()!.logbookCriteria ?? []).length} }}</span>
+              <span class="criteria-link-description">{{ 'budgetDetail.logbookDescription' | translate }}</span>
             </a>
           </div>
         </section>
@@ -188,24 +188,24 @@
         <!-- YAML import/export -->
         <section class="details-section">
           <div class="section-header-row">
-            <h3 tuiTitle size="m">YAML Configuration</h3>
+            <h3 tuiTitle size="m">{{ 'budgetDetail.yamlTitle' | translate }}</h3>
           </div>
-          <p class="section-hint">Download the configuration to back it up or move it between budgets, then upload it back.</p>
+          <p class="section-hint">{{ 'budgetDetail.yamlHint' | translate }}</p>
           <div class="yaml-controls">
             <div class="select-field">
-              <label class="select-label">YAML Scope</label>
+              <label class="select-label">{{ 'budgetDetail.yamlScope' | translate }}</label>
               <select class="tui-select"
                       [(ngModel)]="selectedYamlScope"
                       [ngModelOptions]="{standalone: true}">
-                <option value="full">Full budget</option>
-                <option value="tagging">Tagging criteria</option>
-                <option value="transfer">Transfer criteria</option>
-                <option value="logbook">Single logbook criterion</option>
+                <option value="full">{{ 'budgetDetail.scopeFull' | translate }}</option>
+                <option value="tagging">{{ 'budgetDetail.scopeTagging' | translate }}</option>
+                <option value="transfer">{{ 'budgetDetail.scopeTransfer' | translate }}</option>
+                <option value="logbook">{{ 'budgetDetail.scopeLogbook' | translate }}</option>
               </select>
             </div>
             @if (selectedYamlScope === 'logbook') {
               <div class="select-field">
-                <label class="select-label">Logbook Criteria</label>
+                <label class="select-label">{{ 'budgetDetail.logbookTitle' | translate }}</label>
                 <select class="tui-select"
                         [ngModel]="effectiveYamlLogbookName()"
                         (ngModelChange)="selectedYamlLogbookName.set($event)"
@@ -223,7 +223,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="downloadYaml()">
-                Download YAML
+                {{ 'budgetDetail.downloadYaml' | translate }}
               </button>
               <button
                 tuiButton
@@ -231,7 +231,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="uploadYaml()">
-                Upload YAML
+                {{ 'budgetDetail.uploadYaml' | translate }}
               </button>
             </div>
           </div>

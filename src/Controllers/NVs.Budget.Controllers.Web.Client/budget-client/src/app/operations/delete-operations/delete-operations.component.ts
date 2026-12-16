@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OperationsApiService } from '../operations-api.service';
 import { 
@@ -10,17 +10,20 @@ import { NotificationService } from '../shared/notification.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
 import { OperationResultComponent } from '../shared/components/operation-result/operation-result.component';
 import { CriteriaExample } from '../shared/models/example.interface';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import { OperationResult } from '../shared/models/result.interface';
 
 @Component({
   selector: 'app-delete-operations',
   standalone: true,
-  imports: [    TuiButton,
+  imports: [
+    TuiButton,
     TuiLoader,
     TuiTitle,
     CriteriaFilterComponent,
     OperationResultComponent
-  ],
+  , TranslatePipe],
   templateUrl: './delete-operations.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./delete-operations.component.less']
@@ -31,20 +34,21 @@ export class DeleteOperationsComponent {
   deleteResult = signal<OperationResult | null>(null);
   currentCriteria = 'o => true';
   
-  criteriaExamples: CriteriaExample[] = [
-    { label: 'All operations:', code: 'o => true' },
-    { label: 'Negative amounts:', code: 'o => o.Amount.Amount < 0' },
-    { label: 'Specific year:', code: 'o => o.Timestamp.Year == 2023' },
-    { label: 'Contains text:', code: 'o => o.Description.Contains("test")' },
-    { label: 'By tag:', code: 'o => o.Tags.Any(t => t.Value == "unwanted")' },
-    { label: 'By attribute:', code: 'o => o.Attributes.ContainsKey("error")' },
-    { label: 'Amount range:', code: 'o => o.Amount.Amount >= -100 && o.Amount.Amount <= -10' }
-  ];
+  readonly criteriaExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.allOperations'), code: 'o => true' },
+    { label: this.i18n.translate('examples.negativeAmounts'), code: 'o => o.Amount.Amount < 0' },
+    { label: this.i18n.translate('examples.specificYear'), code: 'o => o.Timestamp.Year == 2023' },
+    { label: this.i18n.translate('examples.containsText'), code: 'o => o.Description.Contains("test")' },
+    { label: this.i18n.translate('examples.byTag'), code: 'o => o.Tags.Any(t => t.Value == "unwanted")' },
+    { label: this.i18n.translate('examples.byAttribute'), code: 'o => o.Attributes.ContainsKey("error")' },
+    { label: this.i18n.translate('examples.amountRange'), code: 'o => o.Amount.Amount >= -100 && o.Amount.Amount <= -10' }
+  ]);
 
   constructor(
     private router: Router,
     private operationsApi: OperationsApiService,
     private notificationService: NotificationService,
+    private i18n: I18nService,
     route: ActivatedRoute
   ) {
     this.budgetId = route.snapshot.params['budgetId'];
@@ -56,7 +60,7 @@ export class DeleteOperationsComponent {
   }
 
   deleteOperations(criteria: string): void {
-    const confirmMessage = `Are you sure you want to delete all operations matching the criteria:\n\n${criteria}\n\nThis action cannot be undone.`;
+    const confirmMessage = this.i18n.translate('deleteOps.confirm', { criteria });
     
     const confirmed = confirm(confirmMessage);
     if (!confirmed) return;
@@ -73,7 +77,7 @@ export class DeleteOperationsComponent {
         });
         
         if (result.errors.length === 0) {
-          this.notificationService.showSuccess('Operations deleted successfully').subscribe();
+          this.notificationService.showSuccess(this.i18n.translate('deleteOps.success')).subscribe();
           this.operationsApi.triggerRefresh(this.budgetId);
         } else {
           const errorMessage = result.errors.length > 5 
@@ -84,7 +88,7 @@ export class DeleteOperationsComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to delete operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.deleteFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

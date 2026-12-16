@@ -2,33 +2,33 @@
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="logbook-card">
       <div class="header">
-      <h2 tuiTitle size="l">Operations Logbook</h2>
+      <h2 tuiTitle size="l">{{ 'logbookView.title' | translate }}</h2>
     </div>
 
       <div class="filters-section">
         <div class="filters-header">
-          <h3 tuiTitle size="m">Filters</h3>
+          <h3 tuiTitle size="m">{{ 'transfersList.filters' | translate }}</h3>
           <button
             tuiButton
             type="button"
             appearance="secondary"
             size="s"
             (click)="showFilters = !showFilters">
-            {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+            {{ (showFilters ? 'logbookView.hideFilters' : 'logbookView.showFilters') | translate }}
           </button>
         </div>
         @if (showFilters) {
         <div class="additional-parameters">
         <div class="date-range-section">
               <div class="section-header">
-                <h4 tuiTitle size="s">Date Range</h4>
+                <h4 tuiTitle size="s">{{ 'logbookView.dateRange' | translate }}</h4>
                 <label class="mode-toggle" tuiLabel>
                   <input
                     tuiCheckbox
                     type="checkbox"
                     [(ngModel)]="useDatePresets"
                   />
-                  Use presets
+                  {{ 'logbookView.usePresets' | translate }}
                 </label>
               </div>
 
@@ -36,7 +36,7 @@
             <div class="date-inputs">
               <div class="date-field">
                 <tui-textfield>
-                  <label tuiLabel>From Date</label>
+                  <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
                   <input
                     tuiInput
                     type="date"
@@ -47,7 +47,7 @@
 
               <div class="date-field">
                 <tui-textfield>
-                  <label tuiLabel>Till Date</label>
+                  <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
                   <input
                     tuiInput
                     type="date"
@@ -64,7 +64,7 @@
                     [appearance]="selectedDatePreset === 'lastYear' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setDateRange('lastYear')">
-                Last Year
+                {{ 'logbookView.lastYear' | translate }}
               </button>
 <button
                 tuiButton
@@ -72,7 +72,7 @@
                     [appearance]="selectedDatePreset === 'currentYear' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setDateRange('currentYear')">
-                This Year
+                {{ 'logbookView.thisYear' | translate }}
               </button>
 <button
                 tuiButton
@@ -80,7 +80,7 @@
                     [appearance]="selectedDatePreset === 'lastMonth' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setDateRange('lastMonth')">
-                Last Month
+                {{ 'logbookView.lastMonth' | translate }}
               </button>
 <button
                 tuiButton
@@ -88,7 +88,7 @@
                     [appearance]="selectedDatePreset === 'currentMonth' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setDateRange('currentMonth')">
-                This Month
+                {{ 'logbookView.thisMonth' | translate }}
               </button>
             </div>
           }
@@ -96,26 +96,26 @@
 
         <div class="cron-section">
               <div class="section-header">
-                <h4 tuiTitle size="s">Cron Expression</h4>
+                <h4 tuiTitle size="s">{{ 'logbookView.cronExpression' | translate }}</h4>
                 <label class="mode-toggle" tuiLabel>
                   <input
                     tuiCheckbox
                     type="checkbox"
                     [(ngModel)]="useCronPresets"
                   />
-                  Use presets
+                  {{ 'logbookView.usePresets' | translate }}
                 </label>
               </div>
 
               @if (!useCronPresets) {
             <div class="cron-field">
               <tui-textfield>
-                <label tuiLabel>Cron Expression (optional - to split into periods)</label>
+                <label tuiLabel>{{ 'logbookView.cronExpressionLabel' | translate }}</label>
                 <input
                   tuiInput
                   type="text"
                   [(ngModel)]="cronExpression"
-                  placeholder="e.g., 0 0 1 * * for monthly"
+                  [placeholder]="'logbookView.cronPlaceholder' | translate"
                 />
               </tui-textfield>
             </div>
@@ -127,7 +127,7 @@
                     [appearance]="selectedCronPreset === 'monthly' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setCronPreset('monthly')">
-                Monthly
+                {{ 'logbookView.monthly' | translate }}
               </button>
 <button
                 tuiButton
@@ -135,7 +135,7 @@
                     [appearance]="selectedCronPreset === 'yearly' ? 'primary' : 'secondary'"
                 size="s"
                 (click)="setCronPreset('yearly')">
-                Yearly
+                {{ 'logbookView.yearly' | translate }}
               </button>
             </div>
           }
@@ -152,7 +152,7 @@
                 <tui-textfield tuiChevron class="currency-selector">
                   <input
                     tuiSelect
-                    placeholder="Logbook Criteria"
+                    [placeholder]="'logbookView.criteriaPlaceholder' | translate"
                     tuiTextfieldSize="s"
                     [(ngModel)]="selectedLogbookCriteria"
                     [ngModelOptions]="{standalone: true}"
@@ -169,7 +169,7 @@
               <tui-textfield tuiChevron class="currency-selector">
                 <input
                   tuiSelect
-                  placeholder="Output Currency"
+                  [placeholder]="'operationsList.outputCurrency' | translate"
                   tuiTextfieldSize="s"
                   [(ngModel)]="outputCurrency"
                 />
@@ -188,7 +188,7 @@
       @if (logbook(); as logbook) {
         <div class="logbook-section">
           <div class="header">
-            <h3 tuiTitle size="m">Logbook Statistics</h3>
+            <h3 tuiTitle size="m">{{ 'logbookView.statistics' | translate }}</h3>
             <div class="header-actions">
               <label class="mode-toggle" tuiLabel>
                 <input
@@ -196,7 +196,7 @@
                   type="checkbox"
                   [(ngModel)]="showRelative"
                 />
-                Relative (%)
+                {{ 'logbookView.relative' | translate }}
               </label>
               @if (showRelative) {
                 <label class="mode-toggle" tuiLabel>
@@ -205,7 +205,7 @@
                     type="checkbox"
                     [(ngModel)]="invertRelative"
                   />
-                  Invert sign
+                  {{ 'logbookView.invertSign' | translate }}
                 </label>
                 <label class="mode-toggle" tuiLabel>
                   <input
@@ -213,7 +213,7 @@
                     type="checkbox"
                     [(ngModel)]="highlightRelative"
                   />
-                  Highlight changes
+                  {{ 'logbookView.highlightChanges' | translate }}
                 </label>
               }
               <button
@@ -222,7 +222,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="toggleExpandAll()">
-                {{ isAllExpanded ? 'Collapse All' : 'Expand All' }}
+                {{ (isAllExpanded ? 'logbookView.collapseAll' : 'logbookView.expandAll') | translate }}
               </button>
               <button
                 tuiButton
@@ -231,7 +231,7 @@
                 size="m"
                 [disabled]="!hasActiveSorts"
                 (click)="resetSorting()">
-                Reset Sorting
+                {{ 'logbookView.resetSorting' | translate }}
               </button>
             </div>
           </div>
@@ -241,7 +241,7 @@
               <table class="logbook-table">
                 <thead>
                   <tr>
-                    <th class="criteria-column">Category</th>
+                    <th class="criteria-column">{{ 'logbookView.category' | translate }}</th>
                     @for (range of ranges(); track range.name) {
                       <th class="range-column" [title]="(range.from | dateFormat) + ' - ' + (range.till | dateFormat)">
                         <div class="range-header">
@@ -276,7 +276,7 @@
                                 [title]="row.note"
                                 role="img"
                                 tabindex="0"
-                                aria-label="Description: {{ row.note }}"
+                                [attr.aria-label]="'logbookView.descriptionAria' | translate: { note: row.note }"
                                 data-testid="criteria-help-icon">?</span>
                             }
                             @if (getRowSortIndicator(row)) {
@@ -289,7 +289,7 @@
                         @for (range of ranges(); track range.name) {
                           <td class="data-cell"
                               [class.clickable]="hasOperationsInRange(row, range.name)"
-                              [title]="hasOperationsInRange(row, range.name) ? 'Click to view ' + $safeNavigationMigration(getEntryForRange(row, range.name)?.operationsCount) + ' operations' : ''"
+                              [title]="hasOperationsInRange(row, range.name) ? ('logbookView.clickToView' | translate: { count: $safeNavigationMigration(getEntryForRange(row, range.name)?.operationsCount) ?? 0 }) : ''"
                               (click)="hasOperationsInRange(row, range.name) && viewGroupOperations(row, range.name, $event)">
                             <div class="data-cell-content">
                               @if (row.hasChildren) {
@@ -338,23 +338,23 @@
             </div>
           } @else {
             <div class="empty-state">
-              <p>No logbook data available for the selected criteria and date range.</p>
+              <p>{{ 'logbookView.noData' | translate }}</p>
             </div>
           }
 
           @if (logbook.errors.length > 0) {
             <div class="logbook-errors">
-              <h4 tuiTitle size="s">Errors ({{ logbook.errors.length }})</h4>
+              <h4 tuiTitle size="s">{{ 'logbookView.errors' | translate: { count: logbook.errors.length } }}</h4>
               <div class="error-list">
                 @for (error of logbook.errors; track $index) {
                   <div class="error-item">
                     <div class="error-message">
-                      <strong>{{ error.message || 'Unknown error' }}</strong>
+                      <strong>{{ error.message || ('common.unknownError' | translate) }}</strong>
                     </div>
 
                     @if (hasMetadata(error)) {
                       <div class="error-metadata">
-                        <div class="metadata-label">Metadata:</div>
+                        <div class="metadata-label">{{ 'logbookView.metadata' | translate }}:</div>
                         <div class="metadata-content">
                           @for (key of getMetadataKeys(error.metadata!); track key) {
                             <div class="metadata-item">
@@ -368,11 +368,11 @@
 
                     @if (hasNestedReasons(error)) {
                       <div class="nested-reasons">
-                        <div class="nested-label">Nested Reasons:</div>
+                        <div class="nested-label">{{ 'logbookView.nestedReasons' | translate }}:</div>
                         <div class="nested-content">
                           @for (reason of error.reasons; track $index) {
                             <div class="nested-reason">
-                              {{ reason.message || 'No message' }}
+                              {{ reason.message || ('logbookView.noMessage' | translate) }}
                               @if (hasMetadata(reason)) {
                                 <div class="reason-metadata">
                                   @for (key of getMetadataKeys(reason.metadata!); track key) {

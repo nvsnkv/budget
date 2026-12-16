@@ -5,6 +5,8 @@ import { UserService } from '../auth/user.service';
 import { BudgetApiService } from '../budget/budget-api.service';
 import { BudgetResponse } from '../budget/models';
 import { TuiChip } from '@taiga-ui/kit';
+import { I18nService } from '../i18n/i18n.service';
+import { TranslatePipe } from '../i18n/translate.pipe';
 
 @Component({
   selector: 'app-index',
@@ -13,7 +15,8 @@ import { TuiChip } from '@taiga-ui/kit';
     TuiButton,
     TuiChip,
     TuiLoader,
-    TuiTitle
+    TuiTitle,
+    TranslatePipe
   ],
   templateUrl: './index.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +27,7 @@ export class IndexComponent {
   private readonly budgetService = inject(BudgetApiService);
   private readonly router = inject(Router);
   private readonly dialogService = inject(TuiDialogService);
+  private readonly i18n = inject(I18nService);
 
   readonly isAuthenticated = computed(() => this.user.currentUser().isAuthenticated);
   readonly budgets = this.budgetService.budgets;
@@ -49,22 +53,22 @@ export class IndexComponent {
   deleteBudget(budget: BudgetResponse, event: Event): void {
     event.stopPropagation();
 
-    const confirmed = confirm(`Are you sure you want to delete budget "${budget.name}"?`);
+    const confirmed = confirm(this.i18n.translate('index.deleteConfirmation', { name: budget.name }));
     if (confirmed) {
         this.budgetService.removeBudget(budget.id, budget.version).subscribe({
           next: () => {
-            this.dialogService.open('Budget deleted successfully', {
-              label: 'Success',
+            this.dialogService.open(this.i18n.translate('index.budgetDeleted'), {
+              label: this.i18n.translate('notifications.success'),
               size: 's'
             }).subscribe();
           },
           error: (error) => {
-            let errorMessage = 'Failed to delete budget';
+            let errorMessage = this.i18n.translate('index.deleteFailed');
             if (error.status === 400 && Array.isArray(error.error)) {
               errorMessage = error.error.map((err: any) => err.message).join('; ');
             }
             this.dialogService.open(errorMessage, {
-              label: 'Error',
+              label: this.i18n.translate('notifications.error'),
               size: 'm'
             }).subscribe();
           }

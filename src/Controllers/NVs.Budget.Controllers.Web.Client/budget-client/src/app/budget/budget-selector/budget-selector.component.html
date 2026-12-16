@@ -4,7 +4,7 @@
     type="button"
     data-testid="budget-selector-trigger"
     [tuiDropdown]="content">
-        {{selectedBudget()?.name ?? "Select budget from list..."}}
+        {{selectedBudget()?.name ?? ('budgetSelector.selectFromList' | translate)}}
 </button>
 
 <ng-template #content>
@@ -18,7 +18,7 @@
         </tui-opt-group>
         <tui-opt-group>
             <a tuiOption [routerLink]="['/budget/new']" role="menuitem" data-testid="budget-option-new">
-                Add new budget
+                {{ 'budgetSelector.addNewBudget' | translate }}
             </a>
         </tui-opt-group>
     </tui-data-list>
