@@ -118,8 +118,8 @@ export class ManualImportOperationsComponent {
           this.operationsApi.triggerRefresh(this.budgetId);
         } else {
           const errorMessage = result.errors.length > 5
-            ? `Import completed with ${result.errors.length} errors. Check the results below.`
-            : 'Import completed with errors. See details below.';
+            ? this.i18n.translate('import.completedWithErrorsCount', { count: result.errors.length })
+            : this.i18n.translate('import.completedWithErrors');
           this.notificationService.showError(errorMessage).subscribe();
         }
       },

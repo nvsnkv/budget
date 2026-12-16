@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-import { en, TranslationKey } from './dictionaries/en';
+import { en, PluralKeyPrefix, TranslationKey } from './dictionaries/en';
 import { ru } from './dictionaries/ru';
 
 export type Locale = 'en' | 'ru';
@@ -52,7 +52,7 @@ export class I18nService {
    * and `key.one` / `key.few` / `key.many` / `key.other` (Russian).
    * `{{count}}` is always available in the template.
    */
-  translatePlural(keyPrefix: string, count: number, params?: TranslationParams): string {
+  translatePlural(keyPrefix: PluralKeyPrefix, count: number, params?: TranslationParams): string {
     const category = new Intl.PluralRules(this.currentLocale()).select(count);
     const dict = this.rawDictionary();
     const template =

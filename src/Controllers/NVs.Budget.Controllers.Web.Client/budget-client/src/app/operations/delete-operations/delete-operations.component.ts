@@ -80,9 +80,9 @@ export class DeleteOperationsComponent {
           this.notificationService.showSuccess(this.i18n.translate('deleteOps.success')).subscribe();
           this.operationsApi.triggerRefresh(this.budgetId);
         } else {
-          const errorMessage = result.errors.length > 5 
-            ? `Deletion completed with ${result.errors.length} errors. Check the results below.`
-            : `Deletion completed with errors. See details below.`;
+          const errorMessage = result.errors.length > 5
+            ? this.i18n.translate('deleteOps.completedWithErrorsCount', { count: result.errors.length })
+            : this.i18n.translate('deleteOps.completedWithErrors');
           this.notificationService.showError(errorMessage).subscribe();
         }
       },

@@ -397,6 +397,8 @@ export const ru: Record<RussianPluralKey<TranslationKey>, string> = {
   'deleteOps.results': 'Результаты удаления',
   'deleteOps.confirm': 'Вы уверены, что хотите удалить все операции, соответствующие критерию:\n\n{{criteria}}\n\nЭто действие нельзя отменить.',
   'deleteOps.success': 'Операции успешно удалены',
+  'deleteOps.completedWithErrorsCount': 'Удаление завершено с {{count}} ошибками. Проверьте результаты ниже.',
+  'deleteOps.completedWithErrors': 'Удаление завершено с ошибками. Подробности ниже.',
 
   // ---- Operation result (shared) ----
   'operationResult.successes': 'Успешно:',
@@ -519,7 +521,10 @@ export const ru: Record<RussianPluralKey<TranslationKey>, string> = {
   'logbookView.resetSorting': 'Сбросить сортировку',
   'logbookView.category': 'Категория',
   'logbookView.descriptionAria': 'Описание: {{note}}',
-  'logbookView.clickToView': 'Нажмите, чтобы просмотреть {{count}} операций',
+  'logbookView.clickToView.one': 'Нажмите, чтобы просмотреть {{count}} операцию',
+  'logbookView.clickToView.few': 'Нажмите, чтобы просмотреть {{count}} операции',
+  'logbookView.clickToView.many': 'Нажмите, чтобы просмотреть {{count}} операций',
+  'logbookView.clickToView.other': 'Нажмите, чтобы просмотреть {{count}} операций',
   'logbookView.noData': 'Нет данных журнала для выбранных критериев и диапазона дат.',
   'logbookView.errors': 'Ошибки ({{count}})',
   'logbookView.metadata': 'Метаданные',

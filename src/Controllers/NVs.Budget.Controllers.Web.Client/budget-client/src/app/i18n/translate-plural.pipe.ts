@@ -1,6 +1,7 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 
 import { I18nService, TranslationParams } from './i18n.service';
+import { PluralKeyPrefix } from './dictionaries/en';
 
 /**
  * Translates a count-bearing label using locale plural rules.
@@ -18,7 +19,7 @@ import { I18nService, TranslationParams } from './i18n.service';
 export class TranslatePluralPipe implements PipeTransform {
   private readonly i18n = inject(I18nService);
 
-  transform(keyPrefix: string, count: number, params?: TranslationParams): string {
+  transform(keyPrefix: PluralKeyPrefix, count: number, params?: TranslationParams): string {
     return this.i18n.translatePlural(keyPrefix, count, params);
   }
 }

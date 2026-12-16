@@ -289,7 +289,7 @@
                         @for (range of ranges(); track range.name) {
                           <td class="data-cell"
                               [class.clickable]="hasOperationsInRange(row, range.name)"
-                              [title]="hasOperationsInRange(row, range.name) ? ('logbookView.clickToView' | translate: { count: $safeNavigationMigration(getEntryForRange(row, range.name)?.operationsCount) ?? 0 }) : ''"
+                              [title]="hasOperationsInRange(row, range.name) ? ('logbookView.clickToView' | translatePlural: ($safeNavigationMigration(getEntryForRange(row, range.name)?.operationsCount) ?? 0)) : ''"
                               (click)="hasOperationsInRange(row, range.name) && viewGroupOperations(row, range.name, $event)">
                             <div class="data-cell-content">
                               @if (row.hasChildren) {

@@ -9,6 +9,7 @@ import { NotificationService } from '../shared/notification.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
 import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 import { ExamplesSectionComponent } from '../shared/components/examples-section/examples-section.component';
 import { CriteriaExample } from '../shared/models/example.interface';
 import { LogbookEntryResponse, LogbookResponse, RangedLogbookEntryResponse, NamedRangeResponse } from '../../budget/models';
@@ -47,7 +48,8 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
     CriteriaFilterComponent,
     DateFormatPipe,
     CurrencyFormatPipe,
-    TranslatePipe
+    TranslatePipe,
+    TranslatePluralPipe
   ],
   templateUrl: './logbook-view.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

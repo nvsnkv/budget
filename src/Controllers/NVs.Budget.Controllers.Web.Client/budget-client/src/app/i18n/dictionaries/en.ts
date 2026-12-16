@@ -380,6 +380,8 @@ export const en = {
   'deleteOps.results': 'Deletion Results',
   'deleteOps.confirm': 'Are you sure you want to delete all operations matching the criteria:\n\n{{criteria}}\n\nThis action cannot be undone.',
   'deleteOps.success': 'Operations deleted successfully',
+  'deleteOps.completedWithErrorsCount': 'Deletion completed with {{count}} errors. Check the results below.',
+  'deleteOps.completedWithErrors': 'Deletion completed with errors. See details below.',
 
   // ---- Operation result (shared) ----
   'operationResult.successes': 'Successes:',
@@ -494,7 +496,8 @@ export const en = {
   'logbookView.resetSorting': 'Reset Sorting',
   'logbookView.category': 'Category',
   'logbookView.descriptionAria': 'Description: {{note}}',
-  'logbookView.clickToView': 'Click to view {{count}} operations',
+  'logbookView.clickToView.one': 'Click to view {{count}} operation',
+  'logbookView.clickToView.other': 'Click to view {{count}} operations',
   'logbookView.noData': 'No logbook data available for the selected criteria and date range.',
   'logbookView.errors': 'Errors ({{count}})',
   'logbookView.metadata': 'Metadata',
@@ -517,3 +520,12 @@ export const en = {
 } as const;
 
 export type TranslationKey = keyof typeof en;
+
+/**
+ * Prefixes of keys declared with plural categories (`prefix.one` / `prefix.other`,
+ * plus `prefix.few` / `prefix.many` in Russian). Argument type of
+ * `I18nService.translatePlural` / the `translatePlural` pipe so that prefixes
+ * are compile-checked like regular keys.
+ */
+type ExtractPluralPrefix<K> = K extends `${infer Prefix}.one` ? Prefix : never;
+export type PluralKeyPrefix = ExtractPluralPrefix<TranslationKey>;

@@ -142,7 +142,7 @@ export class BulkChangesComponent {
 
         if (result.errors && result.errors.length > 0) {
           const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
-          this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
+          this.notificationService.showError(this.i18n.translate('operationsList.updateFailedWith', { message: errorMessage })).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? updatedOperations.length;
           this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.updated', count)).subscribe();

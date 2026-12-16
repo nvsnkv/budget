@@ -66,7 +66,7 @@ export class LogbookGroupComponent {
     this.outputCurrency = route.snapshot.queryParams['outputCurrency'];
     
     const pathParts = this.criteriaPath.split('/');
-    const criteriaName = pathParts[pathParts.length - 1] || this.i18n.translate('logbookView.category');
+    const criteriaName = pathParts[pathParts.length - 1] || this.i18n.translate('logbookCriteria.typeGroup');
     this.groupTitle = `${criteriaName} - ${this.rangeName}`;
     
     this.loadOperations();
@@ -182,10 +182,10 @@ export class LogbookGroupComponent {
         
         if (result.errors && result.errors.length > 0) {
           const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
-          this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
+          this.notificationService.showError(this.i18n.translate('operationsList.updateFailedWith', { message: errorMessage })).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? operations.length;
-          this.notificationService.showSuccess(`Updated ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.updated', count)).subscribe();
           this.loadOperations();
         }
       },
@@ -205,7 +205,7 @@ export class LogbookGroupComponent {
       next: (result) => {
         if (result.errors && result.errors.length > 0) {
           const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
-          this.notificationService.showError(`Failed to update notes: ${errorMessage}`).subscribe();
+          this.notificationService.showError(this.i18n.translate('operationsList.notesFailedWith', { message: errorMessage })).subscribe();
           if (current) {
             current.notes = previousNotes;
           }
