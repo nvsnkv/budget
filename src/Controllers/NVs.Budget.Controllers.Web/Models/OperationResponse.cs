@@ -94,7 +94,8 @@ public record LogbookEntryResponse(
     DateTime Till,
     int OperationsCount,
     IReadOnlyCollection<OperationResponse> Operations,
-    IReadOnlyCollection<LogbookEntryResponse> Children
+    IReadOnlyCollection<LogbookEntryResponse> Children,
+    string? Note = null
 );
 
 public record RangedLogbookEntryResponse(

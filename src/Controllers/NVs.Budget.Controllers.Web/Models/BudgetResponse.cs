@@ -52,7 +52,8 @@ public class LogbookCriteriaResponse
     public string? Criteria { get; set; }
     public bool? IsUniversal { get; set; }
     public string? Precondition { get; set; }
-    
+    public string? Note { get; set; }
+
     // Constructor for backward compatibility with tests
     public LogbookCriteriaResponse() { }
     public LogbookCriteriaResponse(
@@ -63,7 +64,8 @@ public class LogbookCriteriaResponse
         string? substitution,
         string? criteria,
         bool? isUniversal,
-        string? precondition = null)
+        string? precondition = null,
+        string? note = null)
     {
         Description = description;
         Subcriteria = subcriteria?.ToList();
@@ -73,6 +75,7 @@ public class LogbookCriteriaResponse
         Criteria = criteria;
         IsUniversal = isUniversal;
         Precondition = precondition;
+        Note = note;
     }
 }
 

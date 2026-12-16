@@ -124,8 +124,18 @@
 <ng-template #editorNode let-group>
   <div class="logbook-node" [formGroup]="$any(group)">
     <tui-textfield>
-      <label tuiLabel>Description</label>
-      <input tuiInput formControlName="description" type="text" placeholder="Criteria description" />
+      <label tuiLabel>Name</label>
+      <input tuiInput formControlName="description" type="text" placeholder="Unique criteria name (shown as logbook row)" />
+    </tui-textfield>
+
+    <tui-textfield>
+      <label tuiLabel>Description (optional)</label>
+      <textarea
+        tuiTextarea
+        formControlName="note"
+        rows="2"
+        placeholder="Explanation shown when hovering the question mark icon in the logbook"
+      ></textarea>
     </tui-textfield>
 
     <div class="radio-group">
@@ -255,9 +265,15 @@
 <ng-template #displayNode let-criteria let-level="level">
   <div class="criterion-card" [style.margin-left.rem]="level * 2">
     <div class="criterion-row">
-      <span class="criterion-label">Description:</span>
+      <span class="criterion-label">Name:</span>
       <span class="criterion-value">{{ criteria.description || 'N/A' }}</span>
     </div>
+    @if (criteria.note) {
+      <div class="criterion-row">
+        <span class="criterion-label">Description:</span>
+        <span class="criterion-value">{{ criteria.note }}</span>
+      </div>
+    }
     @if (criteria.subcriteria && criteria.subcriteria.length > 0) {
       <div class="criterion-row">
         <span class="criterion-label">Type:</span>

@@ -18,6 +18,7 @@ type MockBudget = {
 type AuthMockOptions = {
   budgets?: MockBudget[];
   owner?: MockOwner;
+  logbook?: unknown;
 };
 
 const defaultOwner: MockOwner = {
@@ -89,4 +90,8 @@ export async function mockAuthenticatedApi(page: Page, options: AuthMockOptions 
   });
 
   await page.route('**/api/v0.1/budget/*/operations*', route => json(route, []));
+
+  await page.route('**/api/v0.1/budget/*/operations/logbook*', route =>
+    json(route, options.logbook ?? { ranges: [], errors: [], successes: [] })
+  );
 }

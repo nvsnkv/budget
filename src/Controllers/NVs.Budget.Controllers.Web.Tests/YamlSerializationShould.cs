@@ -45,6 +45,33 @@ public class YamlSerializationShould
         yaml.Should().Contain("criteria: o => o.Amount.Amount > 0");
         yaml.Should().NotContain("type:");
         yaml.Should().NotContain("precondition:");
+        yaml.Should().NotContain("note:");
+    }
+
+    [Fact]
+    public void SerializeLogbookCriteriaNote()
+    {
+        // Arrange
+        var model = new UpdateBudgetRequest
+        {
+            Name = "Budget",
+            Version = "v1",
+            LogbookCriteria =
+            [
+                new LogbookCriteriaResponse
+                {
+                    Description = "Main",
+                    Note = "Groups monthly grocery spending"
+                }
+            ]
+        };
+
+        // Act
+        var yaml = _serializer.Serialize(model);
+
+        // Assert
+        yaml.Should().Contain("description: Main");
+        yaml.Should().Contain("note: Groups monthly grocery spending");
     }
 
     [Fact]

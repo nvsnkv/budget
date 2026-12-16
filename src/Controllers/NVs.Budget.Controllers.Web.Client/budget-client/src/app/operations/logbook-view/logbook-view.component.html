@@ -270,6 +270,14 @@
                               <span class="expand-icon placeholder"></span>
                             }
                             <span class="criteria-name">{{ row.description }}</span>
+                            @if (row.note) {
+                              <span
+                                class="criteria-help-icon"
+                                [title]="row.note"
+                                role="img"
+                                aria-label="Description: {{ row.note }}"
+                                data-testid="criteria-help-icon">?</span>
+                            }
                             @if (getRowSortIndicator(row)) {
                               <span class="group-sort-indicator">
                                 {{ getRowSortIndicator(row) }}

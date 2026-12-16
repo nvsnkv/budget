@@ -169,6 +169,22 @@ Universal (all operations)
 
 This structure allows you to build calendar-like views where operations are grouped by category and time period.
 
+#### Descriptions (notes)
+
+Every criterion has a `description` field that serves as its unique **name** (shown as the row label in the logbook). Additionally, an optional `note` field holds a longer free-form explanation of what the criterion means. The note can be set from the Logbook Criteria screen of the budget details (the "Description" textarea) or via YAML:
+
+```yaml
+logbookCriteria:
+  - description: Groceries
+    note: >
+      Supermarket and grocery store purchases.
+      Includes food delivery, excludes restaurants.
+    type: OneOf
+    tags: [food, groceries]
+```
+
+In the logbook page, criteria that have a note display a question mark icon next to their name — hover it to see the description. Groups generated at runtime (e.g. by substitution-based criteria) do not have notes.
+
 ### Import
 
 Import operations from CSV files exported by your banks. The import process uses the file reading settings configured for your budget to parse the CSV format.

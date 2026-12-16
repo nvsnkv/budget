@@ -184,7 +184,8 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         Substitution = criteria.Substitution?.ToString(),
         Criteria = criteria.Criteria?.ToString(),
         IsUniversal = criteria.IsUniversal,
-        Precondition = criteria.Precondition?.ToString()
+        Precondition = criteria.Precondition?.ToString(),
+        Note = criteria.Note
     };
 
     public LogbookCriteria ToLogbookCriteria(StoredLogbookCriteria stored) => new(
@@ -195,7 +196,8 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         stored.Substitution is null ? null : parser.ParseUnaryConversion<Operation>(stored.Substitution).Value,
         stored.Criteria is null ? null : parser.ParseUnaryPredicate<Operation>(stored.Criteria).Value,
         stored.IsUniversal,
-        stored.Precondition is null ? null : parser.ParseUnaryPredicate<Operation>(stored.Precondition).Value
+        stored.Precondition is null ? null : parser.ParseUnaryPredicate<Operation>(stored.Precondition).Value,
+        stored.Note
     );
 
     public StoredTransfer ToStored(TrackedTransfer transfer)

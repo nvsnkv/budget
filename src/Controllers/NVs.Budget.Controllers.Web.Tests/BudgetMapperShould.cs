@@ -378,6 +378,84 @@ public class BudgetMapperShould
     }
 
     [Fact]
+    public void ParseLogbookCriteriaWithNote()
+    {
+        // Arrange
+        var request = new LogbookCriteriaResponse(
+            "With Note",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            note: "Explanation shown in the logbook");
+
+        // Act
+        var result = _mapper.FromRequest(request);
+
+        // Assert
+        result.Should().BeSuccess();
+        result.Value.Note.Should().Be("Explanation shown in the logbook");
+    }
+
+    [Fact]
+    public void IgnoreWhitespaceNoteWhenParsingRequest()
+    {
+        // Arrange
+        var request = new LogbookCriteriaResponse(
+            "With Blank Note",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            note: "   ");
+
+        // Act
+        var result = _mapper.FromRequest(request);
+
+        // Assert
+        result.Should().BeSuccess();
+        result.Value.Note.Should().BeNull();
+    }
+
+    [Fact]
+    public void MapLogbookCriteriaNoteToResponse()
+    {
+        // Arrange
+        var owner = new Owner(Guid.NewGuid(), "Test Owner");
+        var criteria = new LogbookCriteria(
+            "Noted",
+            null,
+            null,
+            null,
+            null,
+            null,
+            true,
+            note: "Root criteria note");
+
+        var budget = new TrackedBudget(
+            Guid.NewGuid(),
+            "Test Budget",
+            new[] { owner },
+            Array.Empty<TaggingCriterion>(),
+            Array.Empty<TransferCriterion>(),
+            [criteria])
+        {
+            Version = "v1"
+        };
+
+        // Act
+        var response = _mapper.ToResponse(budget);
+
+        // Assert
+        response.LogbookCriteria.Should().HaveCount(1);
+        response.LogbookCriteria.First().Note.Should().Be("Root criteria note");
+    }
+
+    [Fact]
     public void ParseLogbookCriteriaWithTags()
     {
         // Arrange

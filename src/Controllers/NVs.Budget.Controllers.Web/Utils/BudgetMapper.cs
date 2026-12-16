@@ -9,6 +9,9 @@ namespace NVs.Budget.Controllers.Web.Utils;
 
 public class BudgetMapper(ReadableExpressionsParser parser)
 {
+    private static string? NullIfWhiteSpace(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value;
+
     public BudgetResponse ToResponse(TrackedBudget budget)
     {
         return new BudgetResponse(
@@ -43,9 +46,6 @@ public class BudgetMapper(ReadableExpressionsParser parser)
 
     private LogbookCriteriaResponse ToResponse(LogbookCriteria criteria)
     {
-        static string? NullIfWhiteSpace(string? value) =>
-            string.IsNullOrWhiteSpace(value) ? null : value;
-
         return new LogbookCriteriaResponse
         {
             Description = criteria.Description,
@@ -59,7 +59,8 @@ public class BudgetMapper(ReadableExpressionsParser parser)
             Substitution = NullIfWhiteSpace(criteria.Substitution?.ToString()),
             Criteria = NullIfWhiteSpace(criteria.Criteria?.ToString()),
             IsUniversal = criteria.IsUniversal,
-            Precondition = NullIfWhiteSpace(criteria.Precondition?.ToString())
+            Precondition = NullIfWhiteSpace(criteria.Precondition?.ToString()),
+            Note = NullIfWhiteSpace(criteria.Note)
         };
     }
 
@@ -188,7 +189,8 @@ public class BudgetMapper(ReadableExpressionsParser parser)
             substitution,
             criteria,
             request.IsUniversal,
-            precondition
+            precondition,
+            NullIfWhiteSpace(request.Note)
         ));
     }
 

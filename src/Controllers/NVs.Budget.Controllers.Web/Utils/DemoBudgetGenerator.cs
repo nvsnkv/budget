@@ -48,31 +48,36 @@ internal class DemoBudgetGenerator(ReadableExpressionsParser parser) : IDemoBudg
                     new LogbookCriteria(
                         "Withdraws",
                         [
-                            new LogbookCriteria("By category", null, null, null, byCategorySubstitution, null, null)
+                            new LogbookCriteria("By category", null, null, null, byCategorySubstitution, null, null,
+                                note: "Groups cash withdrawals by the category attribute of imported operations.")
                         ],
                         TagBasedCriterionType.Including,
                         [new Tag("Withdraws")],
                         null,
                         null,
-                        null
+                        null,
+                        note: "Operations tagged as cash withdrawals, grouped by category."
                     ),
                     new LogbookCriteria(
                         "Expenses",
                         [
-                            new LogbookCriteria("By category", null, null, null, byCategorySubstitution, null, null)
+                            new LogbookCriteria("By category", null, null, null, byCategorySubstitution, null, null,
+                                note: "Groups expenses by the category attribute of imported operations.")
                         ],
                         TagBasedCriterionType.Including,
                         [new Tag("Expenses")],
                         null,
                         null,
-                        null
+                        null,
+                        note: "Day-to-day spending, grouped by category. Transfers are excluded."
                     )
                 ],
                 null,
                 null,
                 null,
                 null,
-                true
+                true,
+                note: "Demo aggregation: splits operations into withdrawals and expenses, then by category."
             )
         };
 
