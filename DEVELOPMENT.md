@@ -8,7 +8,7 @@ This guide covers setting up and running the Budget application for local develo
 - Docker Desktop
 - Bash (Linux/Mac) or PowerShell 7+ (Windows)
 - .NET SDK 10.0+
-- Node.js 22+
+- Node.js 22+ (supported versions are declared in the client's `package.json` `engines` field, CI uses the `.nvmrc` pin)
 - npm
 
 ## Quick Start

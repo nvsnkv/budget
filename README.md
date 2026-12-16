@@ -30,7 +30,7 @@ The application consists of two main components that need to be hosted:
 
 - PostgreSQL 17+ database
 - .NET 10.0 SDK (for building)
-- Node.js 20+ and npm (for building client)
+- Node.js 22+ and npm (for building client; supported versions are declared in the client's `package.json` `engines` field, CI uses the `.nvmrc` pin)
 - Docker (optional, for containerized deployment)
 
 #### Configuration
