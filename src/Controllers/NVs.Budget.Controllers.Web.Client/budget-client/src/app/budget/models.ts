@@ -24,6 +24,7 @@ export interface LogbookCriteriaResponse {
   criteria?: string;
   isUniversal?: boolean;
   precondition?: string;
+  note?: string;
 }
 
 export interface BudgetResponse {
@@ -222,6 +223,7 @@ export interface LogbookEntryResponse {
   operationsCount: number;
   operations: OperationResponse[];
   children: LogbookEntryResponse[];
+  note?: string | null;
 }
 
 export interface RangedLogbookEntryResponse {

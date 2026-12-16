@@ -759,7 +759,7 @@ public class OperationsController(
             .Select(range =>
             {
                 var rangedLogbook = (CriteriaBasedLogbook)result.Value[range.From, range.Till];
-                var entry = logbookMapper.ToResponse(rangedLogbook);
+                var entry = logbookMapper.ToResponse(rangedLogbook, selectedLogbookCriteria);
                 var rangeResponse = new NamedRangeResponse(
                     range.Name,
                     range.From.AsUtcFromApi(),

@@ -148,6 +148,7 @@ export class LogbookCriteriaComponent {
     return this.fb.group({
       criteriaType: [criteriaType],
       description: [criteria.description || '', Validators.required],
+      note: [criteria.note || ''],
       isUniversal: [isUniversal],
       type: [criteria.type || ''],
       tags: [criteria.tags ? criteria.tags.join(', ') : ''],
@@ -203,6 +204,7 @@ export class LogbookCriteriaComponent {
   protected buildLogbookCriteriaFromForm(formGroup: FormGroup): LogbookCriteriaResponse {
     const criteriaType = formGroup.get('criteriaType')?.value;
     const description = formGroup.get('description')?.value;
+    const note = formGroup.get('note')?.value;
     const substitution = formGroup.get('substitution')?.value;
     const precondition = formGroup.get('precondition')?.value;
     const subcriteriaArray = formGroup.get('subcriteria') as FormArray;
@@ -210,6 +212,7 @@ export class LogbookCriteriaComponent {
 
     const baseCriteria: Partial<LogbookCriteriaResponse> = {
       description,
+      note: note || undefined,
       substitution: substitution || undefined
     };
 

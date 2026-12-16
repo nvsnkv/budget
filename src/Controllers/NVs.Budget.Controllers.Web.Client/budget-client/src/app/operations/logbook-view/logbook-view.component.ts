@@ -16,6 +16,7 @@ import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../sha
 
 interface CriteriaRow {
   description: string;
+  note: string | null;
   path: string;
   level: number;
   rangeData: Map<string, LogbookEntryResponse>;
@@ -276,6 +277,7 @@ export class LogbookViewComponent {
     
     return {
       description: entry.description,
+      note: entry.note ?? null,
       path: currentPath,
       level,
       rangeData,

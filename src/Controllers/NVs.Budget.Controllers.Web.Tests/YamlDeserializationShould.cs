@@ -39,9 +39,11 @@ logbookCriteria:
       - income
       - expense
     substitution: o => o.Description
+    note: Explanation shown in the logbook
     subcriteria:
       - description: Income subcriteria
         isUniversal: true
+        note: Nested note
 ";
 
         // Act
@@ -71,10 +73,12 @@ logbookCriteria:
         logbookCriteria.IsUniversal.Should().BeFalse();
         logbookCriteria.Type.Should().Be("Any");
         logbookCriteria.Tags.Should().Contain(new[] { "income", "expense" });
+        logbookCriteria.Note.Should().Be("Explanation shown in the logbook");
         logbookCriteria.Subcriteria.Should().HaveCount(1);
         var criteriaResponse = logbookCriteria.Subcriteria!.First();
         criteriaResponse.Description.Should().Be("Income subcriteria");
         criteriaResponse.IsUniversal.Should().BeTrue();
+        criteriaResponse.Note.Should().Be("Nested note");
     }
 
     [Fact]
@@ -136,6 +140,7 @@ logbookCriteria:
         criterion.Substitution.Should().BeNull();
         criterion.Criteria.Should().BeNull();
         criterion.Precondition.Should().BeNull();
+        criterion.Note.Should().BeNull();
         criterion.Subcriteria.Should().BeNull();
     }
 

@@ -13,7 +13,8 @@ public class LogbookCriteria(
     ReadableExpression<Func<Operation, string>>? substitution,
     ReadableExpression<Func<Operation, bool>>? criteria,
     bool? isUniversal,
-    ReadableExpression<Func<Operation, bool>>? precondition = null)
+    ReadableExpression<Func<Operation, bool>>? precondition = null,
+    string? note = null)
 {
     public static readonly LogbookCriteria Universal = new(string.Empty, null, null, null, null, null, true);
 
@@ -25,6 +26,12 @@ public class LogbookCriteria(
     public ReadableExpression<Func<Operation, bool>>? Criteria { get; } = criteria;
     public bool? IsUniversal { get; } = isUniversal;
     public ReadableExpression<Func<Operation, bool>>? Precondition { get; } = precondition;
+
+    /// <summary>
+    /// Optional free-form explanation of the criterion, shown to the user as a hint (e.g. tooltip in the logbook).
+    /// Unlike <see cref="Description"/>, which serves as the unique criterion name, the note is purely informational.
+    /// </summary>
+    public string? Note { get; } = note;
 
     public Criterion GetCriterion()
     {

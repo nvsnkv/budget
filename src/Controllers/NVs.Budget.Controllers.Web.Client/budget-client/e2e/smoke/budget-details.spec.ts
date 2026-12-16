@@ -84,4 +84,26 @@ test.describe('budget details screens', () => {
     await expect(page.getByText('Universal (matches all operations)')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Edit Criteria' })).toBeVisible();
   });
+
+  test('logbook criteria screen shows and edits criterion description', async ({ page }) => {
+    await mockAuthenticatedApi(page, {
+      budgets: [
+        {
+          ...defaultBudgets[0],
+          logbookCriteria: [
+            { description: 'Expenses', note: 'Day-to-day spending, transfers excluded', isUniversal: true }
+          ]
+        }
+      ]
+    });
+    await page.goto('/budget/budget-1/details/logbook', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.getByRole('heading', { name: 'Logbook Criteria' })).toBeVisible();
+    await expect(page.getByText('Day-to-day spending, transfers excluded')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Edit Criteria' }).click();
+    const descriptionTextarea = page.locator('textarea').first();
+    await expect(descriptionTextarea).toHaveValue('Day-to-day spending, transfers excluded');
+    await expect(page.locator('input[type="text"]').first()).toHaveValue('Expenses');
+  });
 });
