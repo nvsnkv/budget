@@ -16,7 +16,6 @@ describe('ForecastSnapshotsComponent', () => {
 
   const comparison: ForecastComparisonResponse = {
     snapshotId: 's-1',
-    current: { ranges: [], rows: [], warnings: [] },
     rows: [
       {
         description: 'Rent',
@@ -143,6 +142,20 @@ describe('ForecastSnapshotsComponent', () => {
     // No data on either side — no accent.
     expect(cells[2].classList.contains('mismatch')).toBe(false);
     expect(cells[2].classList.contains('matched')).toBe(false);
+  });
+
+  it('should render warnings emitted with the comparison', () => {
+    forecastApiMock['getComparison'] = vi.fn(() => of({
+      ...comparison,
+      warnings: [{ message: 'Criterion targeted by an expectation was not found in the logbook' }]
+    }));
+
+    fixture.componentInstance.compareSnapshot(snapshots[0]);
+    fixture.detectChanges();
+
+    const warnings = fixture.nativeElement.querySelector('[data-testid="comparison-warnings"]') as HTMLElement;
+    expect(warnings).not.toBeNull();
+    expect(warnings.textContent).toContain('Criterion targeted by an expectation was not found');
   });
 
   it('should mark matched cells red when the actual sum drifted', () => {

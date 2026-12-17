@@ -58,7 +58,7 @@ internal class CompareForecastSnapshotQueryHandler(IReckoner reckoner, IBudgetMa
         }
 
         var forecastResult = await reckoner.GetForecast(
-            new ForecastQuery(criteria.GetCriterion(), budget.Expectations, ranges, snapshot.OutputCurrency),
+            ForecastQuery.ForBudget(budget, criteria.GetCriterion(), ranges, snapshot.OutputCurrency),
             cancellationToken);
 
         if (forecastResult.IsFailed)

@@ -81,6 +81,14 @@
         {{ 'forecastSnapshots.comparisonTitle' | translate: { name: comparingSnapshotName() } }}
       </h4>
 
+      @if (comparison.warnings?.length) {
+        <div class="comparison-warnings" data-testid="comparison-warnings">
+          @for (warning of comparison.warnings; track $index) {
+            <div class="warning-item">{{ warning.message }}</div>
+          }
+        </div>
+      }
+
       @if (comparison.rows.length === 0 || comparisonRanges().length === 0) {
         <div class="empty-state">{{ 'forecastSnapshots.comparisonEmpty' | translate }}</div>
       } @else {

@@ -10,6 +10,7 @@ using NVs.Budget.Controllers.Web.Utils;
 using NVs.Budget.Domain.Aggregates;
 using NVs.Budget.Domain.Entities.Budgets;
 using NVs.Budget.Domain.Entities.Forecasting;
+using NVs.Budget.Domain.Errors;
 using NVs.Budget.Domain.Entities.Operations;
 using NVs.Budget.Utilities.Expressions;
 using NVs.Budget.Utilities.Utc;
@@ -194,6 +195,61 @@ public class ForecastMapperShould
 
         response.Warnings.Should().ContainSingle()
             .Which.Message.Should().Contain("Removed criterion");
+    }
+
+    [Fact]
+    public void ReturnNullAggregatesInsteadOfDroppingForeignCurrencyLegs()
+    {
+        // Arrange: a snapshot captured without OutputCurrency where two criteria hold different currencies
+        var budget = CreateBudget(CreateSpendingCriteria());
+        var snapshot = new TrackedForecastSnapshot(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "mixed currencies",
+            new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+            "Spending",
+            null,
+            RangeFrom,
+            SecondRangeTill,
+            [
+                new SnapshotCell("Rent", RangeFrom, RangeTill, new Money(-100m, CurrencyIsoCode.RUB), new Money(-100m, CurrencyIsoCode.RUB), Money.Zero(Currency.Rub), true),
+                new SnapshotCell("Food", RangeTill, SecondRangeTill, new Money(-50m, CurrencyIsoCode.USD), new Money(-50m, CurrencyIsoCode.USD), Money.Zero(Currency.Usd), true)
+            ])
+        {
+            Version = "snapshot-v1"
+        };
+
+        // Act
+        var response = _mapper.ToResponse(snapshot, budget);
+
+        // Assert: per-criterion rows keep their single-currency sums...
+        var rent = response.Rows.Single().Children.Single(c => c.Description == "Rent");
+        rent.Sum.Should().BeEquivalentTo(new MoneyResponse(-100m, "RUB"));
+        var food = response.Rows.Single().Children.Single(c => c.Description == "Food");
+        food.Sum.Should().BeEquivalentTo(new MoneyResponse(-50m, "USD"));
+
+        // ...while the structural root - whose subtree now genuinely spans two currencies -
+        // reports no aggregate at all instead of silently dropping the foreign-currency leg
+        var root = response.Rows.Should().ContainSingle().Which;
+        root.Sum.Should().BeNull("mixed-currency aggregates must not hide foreign legs");
+        root.Cells.ElementAt(0).Actual.Should().BeNull();
+        root.Cells.ElementAt(1).Actual.Should().BeNull();
+    }
+
+    [Fact]
+    public void MapSnapshotComparisonWithWarnings()
+    {
+        // Arrange
+        var snapshot = CreateSnapshot(("Rent", RangeFrom, RangeTill, -100m, -100m, 0m, true));
+        var comparison = new ForecastComparison([]);
+        var warning = new CriterionNotFoundWarning("Removed criterion");
+
+        // Act
+        var response = _mapper.ToResponse(snapshot, comparison, new IReason[] { warning });
+
+        // Assert
+        response.Warnings.Should().ContainSingle().Which.Should().BeSameAs(warning);
+        _mapper.ToResponse(snapshot, comparison).Warnings.Should().BeEmpty();
     }
 
     [Fact]

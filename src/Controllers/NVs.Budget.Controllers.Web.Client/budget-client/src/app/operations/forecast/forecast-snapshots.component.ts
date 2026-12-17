@@ -11,8 +11,8 @@ import { ComparisonCellResponse, ForecastComparisonResponse, NamedRangeResponse,
 
 /** View parameters the parent forecast passes down for saving snapshots. */
 export interface SnapshotViewFilters {
-  from: string;
-  till: string;
+  from?: string;
+  till?: string;
   cronExpression?: string;
   logbookCriteria?: string;
   outputCurrency?: string;

@@ -252,6 +252,37 @@ public class ReckonerShould
         foreignListing.Should().BeEmpty("budgets owned by others must not expose their snapshots");
     }
 
+    [Fact]
+    public void ScopeForecastQueriesToRequestedBudgetAndWindow()
+    {
+        var budget = _data.OwnedBudgets.First();
+        var otherBudget = _data.OwnedBudgets.Last();
+        budget.SetExpectations([new Expectation("Rent",
+        [
+            // deliberately crosses the range start: the window must be expanded to cover it
+            new ExpectedSpan(new DateTime(2025, 12, 20), new DateTime(2026, 1, 15), new Money(-100m, CurrencyIsoCode.EUR))
+        ])]);
+
+        var ranges = new[] { (new DateTime(2026, 1, 1), new DateTime(2026, 2, 1)) };
+
+        var query = ForecastQuery.ForBudget(budget, new UniversalCriterion("Everyone"), ranges);
+
+        query.Ranges.Should().BeEquivalentTo(ranges);
+        query.Expectations.Should().BeEquivalentTo(budget.Expectations);
+
+        var conditions = query.Conditions.Should().NotBeNull().And.Subject.As<System.Linq.Expressions.Expression<Func<TrackedOperation, bool>>>().Compile();
+
+        var inWindow = CreateOperation(budget, new DateTime(2026, 1, 5), -100m, "rent");
+        var foreignBudgetOp = CreateOperation(otherBudget, new DateTime(2026, 1, 5), -100m, "rent");
+        var outsideWindow = CreateOperation(budget, new DateTime(2026, 2, 5), -100m, "rent");
+        var insideSpanBeforeRange = CreateOperation(budget, new DateTime(2025, 12, 22), -100m, "rent");
+
+        conditions(inWindow).Should().BeTrue();
+        conditions(foreignBudgetOp).Should().BeFalse("operations of other budgets must not leak into the forecast");
+        conditions(outsideWindow).Should().BeFalse();
+        conditions(insideSpanBeforeRange).Should().BeTrue("the window must cover expectation spans crossing range bounds");
+    }
+
     private static TrackedOperation CreateOperation(TrackedBudget budget, DateTime timestamp, decimal amount, string description) =>
         new(Guid.NewGuid(), timestamp, new Money(amount, CurrencyIsoCode.EUR), description, string.Empty, budget, [], null);
 

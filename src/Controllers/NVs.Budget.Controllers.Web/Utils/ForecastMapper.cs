@@ -165,7 +165,7 @@ public class ForecastMapper(MoneyMapper moneyMapper)
             warnings);
     }
 
-    public ForecastComparisonResponse ToResponse(ForecastSnapshot snapshot, ForecastComparison comparison)
+    public ForecastComparisonResponse ToResponse(ForecastSnapshot snapshot, ForecastComparison comparison, IEnumerable<IReason>? warnings = null)
     {
         var rows = comparison.Cells
             .GroupBy(c => c.TargetCriterion, StringComparer.OrdinalIgnoreCase)
@@ -189,7 +189,8 @@ public class ForecastMapper(MoneyMapper moneyMapper)
             snapshot.Id,
             snapshot.Name,
             snapshot.CreatedAt.AsUtcFromApi(),
-            rows);
+            rows,
+            (warnings ?? []).ToList());
     }
 
     private ForecastRowResponse ToRowResponse(
@@ -247,6 +248,10 @@ public class ForecastMapper(MoneyMapper moneyMapper)
             return null;
         }
 
+        // Zero-fills for ranges without a stored cell use the row's own currency (its first stored
+        // cell) so they never turn a single-currency row into a mixed-currency aggregate.
+        var rowCurrency = hasCells ? cells![0].Actual.GetCurrency() : currency;
+
         List<ForecastCellResponse> cellResponses;
         if (hasCells)
         {
@@ -254,7 +259,7 @@ public class ForecastMapper(MoneyMapper moneyMapper)
             cellResponses = ranges
                 .Select(r => cells!.FirstOrDefault(c => c.From == r.From && c.Till == r.Till))
                 .Select(c => c is null
-                    ? new ForecastCellResponse(ToMoneyResponse(Money.Zero(currency)), null, null, null)
+                    ? new ForecastCellResponse(ToMoneyResponse(Money.Zero(rowCurrency)), null, null, null)
                     : new ForecastCellResponse(
                         ToMoneyResponse(c.Actual),
                         ToNullableMoneyResponse(c.Expected),
@@ -276,7 +281,7 @@ public class ForecastMapper(MoneyMapper moneyMapper)
 
         return new ForecastRowResponse(
             criteria.Description,
-            SumMoneyResponses(cellResponses.Select(c => c.Actual), currency),
+            SumMoneyResponses(cellResponses.Select(c => c.Actual), rowCurrency),
             children,
             cellResponses,
             NullIfWhiteSpace(criteria.Note));
@@ -287,10 +292,11 @@ public class ForecastMapper(MoneyMapper moneyMapper)
         IReadOnlyList<(DateTime From, DateTime Till)> ranges,
         Currency currency)
     {
+        var rowCurrency = cells[0].Actual.GetCurrency();
         var cellResponses = ranges
             .Select(r => cells.FirstOrDefault(c => c.From == r.From && c.Till == r.Till))
             .Select(c => c is null
-                ? new ForecastCellResponse(ToMoneyResponse(Money.Zero(currency)), null, null, null)
+                ? new ForecastCellResponse(ToMoneyResponse(Money.Zero(rowCurrency)), null, null, null)
                 : new ForecastCellResponse(
                     ToMoneyResponse(c.Actual),
                     ToNullableMoneyResponse(c.Expected),
@@ -325,7 +331,11 @@ public class ForecastMapper(MoneyMapper moneyMapper)
 
     private static MoneyResponse? ToNullableMoneyResponse(Money? money) => money is null ? null : ToMoneyResponse(money.Value);
 
-    private static MoneyResponse SumMoneyResponses(IEnumerable<MoneyResponse> amounts, Currency fallbackCurrency)
+    /// <summary>
+    /// Sums same-currency amounts; returns null when the input mixes currencies instead of
+    /// silently dropping the foreign-currency legs.
+    /// </summary>
+    private static MoneyResponse? SumMoneyResponses(IEnumerable<MoneyResponse?> amounts, Currency fallbackCurrency)
     {
         var list = amounts.ToList();
         if (list.Count == 0)
@@ -333,8 +343,18 @@ public class ForecastMapper(MoneyMapper moneyMapper)
             return ToMoneyResponse(Money.Zero(fallbackCurrency));
         }
 
-        var currency = list[0].CurrencyCode;
-        return new MoneyResponse(list.Sum(a => a.CurrencyCode == currency ? a.Value : 0m), currency);
+        if (list.Any(a => a is null))
+        {
+            return null;
+        }
+
+        var currency = list[0]!.CurrencyCode;
+        if (list.Any(a => a!.CurrencyCode != currency))
+        {
+            return null;
+        }
+
+        return new MoneyResponse(list.Sum(a => a!.Value), currency);
     }
 
     private static string? NullIfWhiteSpace(string? value) =>

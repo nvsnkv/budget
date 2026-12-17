@@ -206,3 +206,18 @@
     max-width: none;
   }
 }
+
+.comparison-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--tui-warning-fill);
+  background: var(--tui-warning-bg-hover);
+
+  .warning-item {
+    font-size: 0.8125rem;
+    color: var(--tui-text-secondary);
+  }
+}
