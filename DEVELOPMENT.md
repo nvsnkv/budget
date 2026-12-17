@@ -76,6 +76,41 @@ Once all services are running:
 
 4. **View changes** in your browser at http://localhost:4200
 
+## Frontend Localization (i18n)
+
+The Angular client UI is available in English and Russian. The user switches languages with the
+globe button in the header; the choice is stored in `localStorage` and falls back to the browser
+language. All UI text comes from translation dictionaries — there are no hardcoded strings.
+
+When adding or changing user-facing text in the client:
+
+1. Add a key to the English dictionary (the source of truth):
+   `src/Controllers/NVs.Budget.Controllers.Web.Client/budget-client/src/app/i18n/dictionaries/en.ts`
+2. Add the same key with a Russian translation to `dictionaries/ru.ts`. The TypeScript compiler
+   rejects a missing Russian entry, so `npm run build` fails until both dictionaries agree.
+3. Render the key in a template with the `translate` pipe (add `TranslatePipe` to the
+   component's `imports`):
+   ```html
+   {{ 'operationsList.title' | translate }}
+   {{ 'budgetDetail.configuredCount' | translate: {count: 3} }}
+   ```
+   or from TypeScript code by injecting `I18nService`:
+   ```ts
+   this.i18n.translate('operationsList.loadFailed')
+   ```
+4. For labels containing a count, declare plural keys (`prefix.one` / `prefix.other` in English,
+   plus `prefix.few` / `prefix.many` in Russian) and use the `translatePlural` pipe or
+   `I18nService.translatePlural`:
+   ```html
+   {{ 'operationsList.totalCount' | translatePlural: operations().length }}
+   ```
+
+Backend-provided data (operation descriptions, criterion names and notes, import result
+messages) is intentionally not translated.
+
+Full reference: the "Localization (i18n)" section of the client README
+(`src/Controllers/NVs.Budget.Controllers.Web.Client/budget-client/README.md`).
+
 ## Starting Services Individually
 
 ### Start only Docker dependencies
