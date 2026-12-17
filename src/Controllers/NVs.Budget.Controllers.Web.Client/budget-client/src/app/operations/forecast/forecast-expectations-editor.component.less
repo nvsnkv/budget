@@ -1,0 +1,214 @@
+.expectations-section {
+  margin-top: 3rem;
+}
+
+.section-header-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.section-subtitle {
+  margin: 0.25rem 0 0 0;
+  color: var(--tui-text-secondary);
+  font-size: 0.875rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--tui-text-secondary);
+}
+
+.expectations-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.expectation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--tui-background-neutral-1);
+  border-radius: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.expectation-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.expectation-target {
+  color: var(--tui-text-primary);
+}
+
+.expectation-note {
+  color: var(--tui-text-secondary);
+  font-size: 0.875rem;
+}
+
+.expectation-spans {
+  color: var(--tui-text-tertiary);
+  font-size: 0.8125rem;
+}
+
+.expectation-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.expectation-editor {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--tui-background-neutral-1);
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+.select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.select-label {
+  font-size: 0.875rem;
+  color: var(--tui-text-secondary);
+}
+
+.tui-select {
+  padding: 0.5rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.375rem;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+}
+
+.spans-generator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.generator-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.date-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.cron-field {
+  grid-column: 1 / -1;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.preset-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spans-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.span-header-row,
+.span-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, auto) 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.span-header-row {
+  color: var(--tui-text-secondary);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+}
+
+.span-row {
+  padding: 0.5rem 0.75rem;
+  background: var(--tui-background-base);
+  border-radius: 0.375rem;
+}
+
+.span-range {
+  font-family: monospace;
+  font-size: 0.875rem;
+  color: var(--tui-text-primary);
+}
+
+.span-row input {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.25rem;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font-family: monospace;
+  text-align: right;
+}
+
+.spans-hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font-size: 0.875rem;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .editor-grid,
+  .generator-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .span-header-row,
+  .span-row {
+    grid-template-columns: 1fr;
+  }
+}

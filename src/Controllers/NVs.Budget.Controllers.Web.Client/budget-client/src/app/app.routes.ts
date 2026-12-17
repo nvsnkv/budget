@@ -26,6 +26,7 @@ export const routes: Routes = [
     { path: 'budget/:budgetId/operations/retag', component: RetagOperationsComponent },
     { path: 'budget/:budgetId/operations/logbook/group', component: LogbookGroupComponent },
     { path: 'budget/:budgetId/operations/logbook', component: LogbookViewComponent },
+    { path: 'budget/:budgetId/operations/forecast', loadComponent: () => import('./operations/forecast/forecast-view.component').then(m => m.ForecastViewComponent) },
     { path: 'budget/:budgetId/operations/duplicates', component: DuplicatesListComponent },
     { path: 'budget/:budgetId/transfers', component: TransfersListComponent },
     { path: 'budget/:budgetId/operations', component: OperationsListComponent },
