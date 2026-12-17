@@ -8,7 +8,7 @@ public class Expectation
 {
     private readonly List<ExpectedSpan> _spans;
 
-    public Expectation(string targetCriterion, IEnumerable<ExpectedSpan> spans)
+    public Expectation(string targetCriterion, IEnumerable<ExpectedSpan> spans, string? note = null)
     {
         if (string.IsNullOrEmpty(targetCriterion))
         {
@@ -31,9 +31,16 @@ public class Expectation
         }
 
         TargetCriterion = targetCriterion;
+        Note = note;
     }
 
     public string TargetCriterion { get; }
+
+    /// <summary>
+    /// Optional free-form explanation of the expectation, shown to the user (e.g. a hint in the forecast view).
+    /// Unlike <see cref="TargetCriterion"/>, which references a logbook criterion, the note is purely informational.
+    /// </summary>
+    public string? Note { get; }
 
     public IReadOnlyList<ExpectedSpan> Spans => _spans.AsReadOnly();
 
@@ -45,13 +52,13 @@ public class Expectation
 
     public Money Sum => _spans.Any() ? _spans.Select(s => s.Amount).Aggregate((left, right) => left + right) : Money.Zero();
 
-    public Expectation this[DateTime from, DateTime till] => new(TargetCriterion, _spans.Where(s => s.Overlaps(from, till)));
+    public Expectation this[DateTime from, DateTime till] => new(TargetCriterion, _spans.Where(s => s.Overlaps(from, till)), Note);
 
-    public static Result<Expectation> Create(string targetCriterion, IEnumerable<ExpectedSpan> spans)
+    public static Result<Expectation> Create(string targetCriterion, IEnumerable<ExpectedSpan> spans, string? note = null)
     {
         try
         {
-            return Result.Ok(new Expectation(targetCriterion, spans));
+            return Result.Ok(new Expectation(targetCriterion, spans, note));
         }
         catch (ArgumentException e)
         {

@@ -1,6 +1,7 @@
 using AutoFixture;
 using FluentAssertions;
 using Moq;
+using NMoneys;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
@@ -9,6 +10,7 @@ using NVs.Budget.Application.Services.Accounting;
 using NVs.Budget.Application.Services.Accounting.Results.Errors;
 using NVs.Budget.Application.Tests.Fakes;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Utilities.Testing;
 
 namespace NVs.Budget.Application.Tests;
@@ -27,6 +29,7 @@ public class BudgetManagerShould
         _fixture.Customizations.Add(new ReadableExpressionsBuilder());
         _fixture.Inject(LogbookCriteria.Universal);
         _fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        _fixture.Inject<IEnumerable<Expectation>>([]);
         _owner = _fixture.Create<Owner>();
         _user.Setup(u => u.AsOwner()).Returns(_owner);
         _manager = new BudgetManager(_repository, _user.Object);
@@ -186,6 +189,31 @@ public class BudgetManagerShould
         actual.Should().BeEquivalentTo(budget);
     }
 
+    [Fact]
+    public async Task UpdateExpectations()
+    {
+        var budget = GenerateBudgets(1, _owner).Single();
+        _repository.Append(Enumerable.Repeat(budget, 1));
+
+        var expectations = new[]
+        {
+            new Expectation("Rent", new[]
+            {
+                new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR)),
+                new ExpectedSpan(new DateTime(2026, 2, 1), new DateTime(2026, 3, 1), new Money(-100m, CurrencyIsoCode.EUR), 10m)
+            }, "monthly rent"),
+            new Expectation("Food", new[] { new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 3, 1), new Money(-250m, CurrencyIsoCode.EUR)) })
+        };
+
+        budget.SetExpectations(expectations);
+
+        var result = await _manager.Update(budget, CancellationToken.None);
+        result.IsSuccess.Should().BeTrue();
+
+        var actual = (await _manager.GetOwnedBudgets(CancellationToken.None)).Single();
+        actual.Expectations.Should().BeEquivalentTo(expectations);
+    }
+
     private IEnumerable<TrackedBudget> GenerateBudgets(int count, params Owner[] owners)
     {
         var fixture = new Fixture();
@@ -193,6 +221,7 @@ public class BudgetManagerShould
         fixture.Customizations.Add(new ReadableExpressionsBuilder());
         fixture.Inject(LogbookCriteria.Universal);
         fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        fixture.Inject<IEnumerable<Expectation>>([]);
 
         return fixture.Create<Generator<TrackedBudget>>().Take(count);
     }

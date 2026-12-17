@@ -62,6 +62,7 @@ internal class BudgetManager(IBudgetsRepository repository, IUser currentUser) :
         found.SetLogbookCriteria(budget.LogbookCriteria);
         found.SetTaggingCriteria(budget.TaggingCriteria);
         found.SetTransferCriteria(budget.TransferCriteria);
+        found.SetExpectations(budget.Expectations);
 
         var result = await repository.Update(found, ct);
         return result.ToResult();

@@ -144,4 +144,30 @@ public class ExpectationShould
         result.IsFailed.Should().BeTrue();
         result.Errors.Should().ContainSingle().Which.Should().BeOfType<InvalidExpectationError>();
     }
+
+    [Fact]
+    public void AcceptAnOptionalNote()
+    {
+        var expectation = new Expectation("Rent", new[] { new ExpectedSpan(Jan1, Feb1, new Money(-100m, CurrencyIsoCode.EUR)) }, "monthly rent");
+
+        expectation.Note.Should().Be("monthly rent");
+        new Expectation("Rent", Enumerable.Empty<ExpectedSpan>()).Note.Should().BeNull();
+
+        Expectation.Create("Rent", new[] { new ExpectedSpan(Jan1, Feb1, new Money(-100m, CurrencyIsoCode.EUR)) }, "via factory").Value.Note.Should().Be("via factory");
+    }
+
+    [Fact]
+    public void KeepNoteOnSubExpectations()
+    {
+        var expectation = new Expectation("Rent", new[]
+        {
+            new ExpectedSpan(Jan1, Feb1, new Money(-100m, CurrencyIsoCode.EUR)),
+            new ExpectedSpan(Feb1, Mar1, new Money(-200m, CurrencyIsoCode.EUR))
+        }, "monthly rent");
+
+        var subExpectation = expectation[Feb1, Mar1];
+
+        subExpectation.Note.Should().Be("monthly rent");
+        subExpectation.Sum.Should().Be(new Money(-200m, CurrencyIsoCode.EUR));
+    }
 }
