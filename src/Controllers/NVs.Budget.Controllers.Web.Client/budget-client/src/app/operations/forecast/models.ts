@@ -34,7 +34,8 @@ export interface UpdateExpectationsRequest {
 }
 
 export interface ForecastCellResponse {
-  actual: MoneyResponse;
+  /** Null when an aggregate would mix currencies (snapshot structural rows). */
+  actual: MoneyResponse | null;
   /** Null when no expectation span covers the corresponding range. */
   expected: MoneyResponse | null;
   deviation: MoneyResponse | null;
@@ -46,7 +47,8 @@ export interface ForecastCellResponse {
 export interface ForecastRowResponse {
   description: string;
   note?: string | null;
-  sum: MoneyResponse;
+  /** Null when an aggregate would mix currencies. */
+  sum: MoneyResponse | null;
   children: ForecastRowResponse[];
   cells: ForecastCellResponse[];
 }
@@ -79,8 +81,9 @@ export interface SnapshotResponse {
 
 export interface SaveSnapshotRequest {
   name: string;
-  from: string;
-  till: string;
+  /** When omitted, the server falls back to the bounds of the budget expectations. */
+  from?: string;
+  till?: string;
   cronExpression?: string;
   logbookCriteria?: string;
   outputCurrency?: string;
@@ -104,6 +107,7 @@ export interface ComparisonRowResponse {
 
 export interface ForecastComparisonResponse {
   snapshotId: string;
-  current: ForecastResponse;
   rows: ComparisonRowResponse[];
+  /** Warnings produced while recomputing the current forecast (e.g. criterion no longer found). */
+  warnings?: IError[];
 }

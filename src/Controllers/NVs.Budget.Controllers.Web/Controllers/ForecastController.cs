@@ -451,7 +451,7 @@ public class ForecastController(
             return BadRequest(comparisonResult.Errors);
         }
 
-        return Ok(mapper.ToResponse(snapshotResult.Value, comparisonResult.Value));
+        return Ok(mapper.ToResponse(snapshotResult.Value, comparisonResult.Value, comparisonResult.Reasons));
     }
 
     private async Task<TrackedBudget?> GetOwnedBudget(Guid budgetId, CancellationToken ct)

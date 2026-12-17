@@ -50,6 +50,7 @@ public class AccountantShould
             _storage.Operations,
             _storage.Transfers,
             _storage.ForecastSnapshots,
+            _storage.Budgets,
             _budgetManager,
             duplicatesDetector
         );
@@ -180,6 +181,27 @@ public class AccountantShould
 
         var reloaded = (await _budgetManager.GetOwnedBudgets(CancellationToken.None)).Single(b => b.Id == budget.Id);
         reloaded.Expectations.Should().BeEquivalentTo(expectations);
+    }
+
+    [Fact]
+    public async Task RefuseToSetExpectationsWithStaleBudgetVersion()
+    {
+        var budget = CreateBudget();
+        var stale = new TrackedBudget(budget.Id, budget.Name, budget.Owners, budget.TaggingCriteria, budget.TransferCriteria, budget.LogbookCriteria)
+        {
+            Version = "stale-version"
+        };
+
+        var result = await _accountant.SetExpectations(
+            stale,
+            [new Expectation("Rent", [new ExpectedSpan(Jan1, Feb1, new Money(-100m, CurrencyIsoCode.EUR))])],
+            CancellationToken.None);
+
+        result.IsFailed.Should().BeTrue("a stale budget version must be rejected instead of silently overwriting");
+        result.Errors.Single().Message.Should().Contain("Version mismatch");
+
+        var reloaded = (await _budgetManager.GetOwnedBudgets(CancellationToken.None)).Single(b => b.Id == budget.Id);
+        reloaded.Expectations.Should().BeEmpty("stale updates must not be persisted");
     }
 
     [Fact]

@@ -11,13 +11,12 @@ namespace NVs.Budget.Infrastructure.Persistence.EF.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "Expectations",
-                schema: "budget",
-                table: "Budgets",
-                type: "jsonb",
-                nullable: false,
-                defaultValue: "");
+            // Raw SQL instead of AddColumn: an empty-string default is not valid jsonb and would fail
+            // on databases that already contain budget rows (mirrors the LogbookCriteriaCollection migration).
+            migrationBuilder.Sql("""
+                ALTER TABLE budget."Budgets" ADD COLUMN "Expectations" jsonb NOT NULL DEFAULT '[]'::jsonb;
+                ALTER TABLE budget."Budgets" ALTER COLUMN "Expectations" DROP DEFAULT;
+                """);
 
             migrationBuilder.CreateTable(
                 name: "ForecastSnapshots",

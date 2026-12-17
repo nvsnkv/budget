@@ -26,6 +26,7 @@ internal class Accountant(
     IStreamingOperationRepository streamingOperationRepository,
     ITransfersRepository transfersRepository,
     IForecastSnapshotsRepository snapshotsRepository,
+    IBudgetsRepository budgetsRepository,
     IBudgetManager manager,
     DuplicatesDetector detector) :ReckonerBase(manager), IAccountant
 {
@@ -318,8 +319,22 @@ internal class Accountant(
             return Result.Fail(new BudgetDoesNotExistError(budget.Id));
         }
 
-        found.SetExpectations(validated);
-        return await Manager.Update(found, ct);
+        // Build the update from the freshly loaded budget (so nothing but expectations changes) while
+        // honoring the caller-supplied version - the repository then rejects stale updates
+        // (optimistic concurrency, same contract as the other budget configuration endpoints).
+        var updated = new TrackedBudget(
+            found.Id,
+            found.Name,
+            found.Owners,
+            found.TaggingCriteria,
+            found.TransferCriteria,
+            found.LogbookCriteria,
+            validated)
+        {
+            Version = budget.Version
+        };
+
+        return (await budgetsRepository.Update(updated, ct)).ToResult();
     }
 
     // Defensive re-validation: expectations reaching this method normally come from the same domain

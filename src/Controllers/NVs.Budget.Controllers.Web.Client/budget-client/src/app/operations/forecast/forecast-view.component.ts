@@ -133,8 +133,8 @@ export class ForecastViewComponent {
   /** Current view parameters, in the shape the snapshots panel needs for saving. */
   get currentFilters(): SnapshotViewFilters {
     return {
-      from: calendarDateToUtcStart(this.fromDate).toISOString(),
-      till: calendarDateToUtcExclusiveEnd(this.tillDate).toISOString(),
+      from: this.fromDate ? calendarDateToUtcStart(this.fromDate).toISOString() : undefined,
+      till: this.tillDate ? calendarDateToUtcExclusiveEnd(this.tillDate).toISOString() : undefined,
       cronExpression: this.cronExpression || undefined,
       logbookCriteria: this.selectedLogbookCriteria || undefined,
       outputCurrency: this.outputCurrency || undefined

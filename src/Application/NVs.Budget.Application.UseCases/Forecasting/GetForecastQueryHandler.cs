@@ -11,9 +11,9 @@ internal class GetForecastQueryHandler(IReckoner reckoner) : IRequestHandler<Get
 {
     public Task<Result<Forecast>> Handle(GetForecastQuery request, CancellationToken cancellationToken)
     {
-        var query = new ForecastQuery(
+        var query = ForecastQuery.ForBudget(
+            request.Budget,
             request.LogbookCriterion,
-            request.Budget.Expectations,
             request.Ranges,
             request.OutputCurrency
         );

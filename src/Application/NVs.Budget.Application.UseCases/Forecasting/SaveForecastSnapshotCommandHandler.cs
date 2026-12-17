@@ -13,12 +13,7 @@ internal class SaveForecastSnapshotCommandHandler(IReckoner reckoner, IAccountan
     public async Task<Result<ForecastSnapshot>> Handle(SaveForecastSnapshotCommand request, CancellationToken cancellationToken)
     {
         var forecastResult = await reckoner.GetForecast(
-            new ForecastQuery(
-                request.LogbookCriterion,
-                request.Budget.Expectations,
-                request.Ranges,
-                request.OutputCurrency
-            ),
+            ForecastQuery.ForBudget(request.Budget, request.LogbookCriterion, request.Ranges, request.OutputCurrency),
             cancellationToken);
 
         if (forecastResult.IsFailed)

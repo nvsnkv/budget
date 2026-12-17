@@ -259,4 +259,16 @@ describe('ForecastViewComponent', () => {
       'USD'
     );
   });
+
+  it('should tolerate cleared dates when building snapshot filters', () => {
+    const fixture = createComponent(forecast, {});
+    const component = fixture.componentInstance;
+
+    component.fromDate = '';
+    component.tillDate = '';
+
+    expect(() => component.currentFilters).not.toThrow();
+    expect(component.currentFilters.from).toBeUndefined();
+    expect(component.currentFilters.till).toBeUndefined();
+  });
 });

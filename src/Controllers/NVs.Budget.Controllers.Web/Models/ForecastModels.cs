@@ -50,17 +50,19 @@ public record SaveSnapshotRequest(
 /// when no expectation span covers the corresponding range.
 /// </summary>
 public record ForecastCellResponse(
-    MoneyResponse Actual,
+    MoneyResponse? Actual,
     MoneyResponse? Expected,
     MoneyResponse? Deviation,
     bool? IsMatched);
 
 /// <summary>
 /// Criteria tree row of a forecast or a snapshot; <see cref="Cells"/>[i] corresponds to <see cref="ForecastResponse.Ranges"/>[i].
+/// <see cref="Sum"/> (and structural cells' <see cref="ForecastCellResponse.Actual"/>) is null when the aggregate
+/// would mix currencies - foreign-currency legs are never silently dropped.
 /// </summary>
 public record ForecastRowResponse(
     string Description,
-    MoneyResponse Sum,
+    MoneyResponse? Sum,
     IReadOnlyCollection<ForecastRowResponse> Children,
     IReadOnlyCollection<ForecastCellResponse> Cells,
     string? Note = null);
@@ -116,4 +118,5 @@ public record ForecastComparisonResponse(
     Guid SnapshotId,
     string SnapshotName,
     DateTime SnapshotCreatedAt,
-    IReadOnlyCollection<ComparisonRowResponse> Rows);
+    IReadOnlyCollection<ComparisonRowResponse> Rows,
+    IReadOnlyCollection<IReason> Warnings);

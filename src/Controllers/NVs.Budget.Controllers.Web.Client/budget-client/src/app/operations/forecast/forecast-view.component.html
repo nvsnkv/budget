@@ -266,12 +266,16 @@
                                 @if (cell.expected; as expected) {
                                   <div class="expected-value">{{ expected.value | currencyFormat }}</div>
                                 }
-                                @if (cell.actual.value !== 0) {
-                                  <div class="sum-value"
-                                       [class.positive]="cell.actual.value > 0"
-                                       [class.negative]="cell.actual.value < 0">
-                                    {{ cell.actual.value | currencyFormat }}
-                                  </div>
+                                @if (cell.actual; as actual) {
+                                  @if (actual.value !== 0) {
+                                    <div class="sum-value"
+                                         [class.positive]="actual.value > 0"
+                                         [class.negative]="actual.value < 0">
+                                      {{ actual.value | currencyFormat }}
+                                    </div>
+                                  } @else {
+                                    <div class="empty-cell">-</div>
+                                  }
                                 } @else {
                                   <div class="empty-cell">-</div>
                                 }
