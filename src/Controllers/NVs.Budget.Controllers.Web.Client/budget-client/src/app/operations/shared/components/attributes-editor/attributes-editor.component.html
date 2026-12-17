@@ -5,12 +5,12 @@
         class="edit-input attr-key-input"
         [ngModel]="entry.key"
         (ngModelChange)="updateEntry(i, $event, entry.value)"
-        placeholder="key" />
+        [placeholder]="'attributesEditor.keyPlaceholder' | translate" />
       <input
         class="edit-input attr-value-input"
         [ngModel]="entry.value"
         (ngModelChange)="updateEntry(i, entry.key, $event)"
-        placeholder="value" />
+        [placeholder]="'attributesEditor.valuePlaceholder' | translate" />
       <button
         tuiButton
         type="button"
@@ -27,6 +27,6 @@
     appearance="flat"
     size="xs"
     (click)="addAttribute()">
-    + Add Attribute
+    {{ 'readingSettings.addAttribute' | translate }}
   </button>
 </div>

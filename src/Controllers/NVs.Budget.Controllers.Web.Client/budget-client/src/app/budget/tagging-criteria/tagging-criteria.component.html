@@ -1,26 +1,26 @@
 <div class="screen-container">
   @if (loading()) {
     <tui-loader [loading]="true">
-      <div class="loading-placeholder">Loading budget...</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
     </tui-loader>
   } @else if (loadFailed()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Failed to load budget.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loadFailed' | translate }}</div>
       <div class="retry-actions">
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">Retry</button>
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">{{ 'common.retry' | translate }}</button>
       </div>
     </div>
   } @else if (notFound()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Budget not found or access denied.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.notFound' | translate }}</div>
     </div>
   } @else {
     <tui-loader [overlay]="true" [loading]="saving()">
       <div class="screen-card">
         <div class="screen-header">
           <div class="screen-title">
-            <h2 tuiTitle size="l">Tagging Criteria</h2>
-            <p class="screen-subtitle">{{ budget()!.name }} — rules that assign tags to operations</p>
+            <h2 tuiTitle size="l">{{ 'tagging.title' | translate }}</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — {{ 'tagging.subtitle' | translate }}</p>
           </div>
           <div class="header-actions">
             <button
@@ -29,7 +29,7 @@
               appearance="secondary"
               size="m"
               (click)="addRow()">
-              + Add Criterion
+              {{ 'tagging.addCriterion' | translate }}
             </button>
             <button
               tuiButton
@@ -38,7 +38,7 @@
               size="m"
               [disabled]="!form.dirty || saving()"
               (click)="discardChanges()">
-              Discard Changes
+              {{ 'common.discardChanges' | translate }}
             </button>
             <button
               tuiButton
@@ -47,14 +47,14 @@
               size="m"
               [disabled]="form.invalid || !form.dirty || saving()"
               (click)="save()">
-              Save
+              {{ 'common.save' | translate }}
             </button>
           </div>
         </div>
 
         @if (rows.length === 0) {
           <div class="empty-state">
-            No tagging criteria configured yet. Add the first criterion to start tagging operations automatically.
+            {{ 'tagging.emptyState' | translate }}
           </div>
         } @else {
           <form [formGroup]="form">
@@ -62,8 +62,8 @@
               <table class="criteria-table">
                 <thead>
                   <tr>
-                    <th class="col-tag">Tag</th>
-                    <th class="col-condition">Condition</th>
+                    <th class="col-tag">{{ 'tagging.tag' | translate }}</th>
+                    <th class="col-condition">{{ 'readingSettings.condition' | translate }}</th>
                     <th class="col-actions"></th>
                   </tr>
                 </thead>
@@ -75,16 +75,16 @@
                           class="cell-input tag-input"
                           type="text"
                           formControlName="tag"
-                          placeholder="e.g. groceries"
-                          title="Tag expression assigned to matching operations" />
+                          [placeholder]="'tagging.tagPlaceholder' | translate"
+                          [title]="'tagging.tagTitle' | translate" />
                       </td>
                       <td class="col-condition">
                         <textarea
                           class="cell-input condition-input"
                           formControlName="condition"
                           rows="2"
-                          placeholder="e.g. o => o.Description.Contains('Supermarket')"
-                          title="Condition expression: when it holds, the tag is assigned"></textarea>
+                          [placeholder]="'tagging.conditionPlaceholder' | translate"
+                          [title]="'tagging.conditionTitle' | translate"></textarea>
                       </td>
                       <td class="col-actions">
                         <button
@@ -92,9 +92,9 @@
                           type="button"
                           appearance="destructive"
                           size="xs"
-                          [attr.aria-label]="'Remove criterion ' + (i + 1)"
+                          [attr.aria-label]="'tagging.removeCriterion' | translate: {index: i + 1}"
                           (click)="removeRow(i)">
-                          Remove
+                          {{ 'common.remove' | translate }}
                         </button>
                       </td>
                     </tr>
@@ -104,7 +104,7 @@
             </div>
           </form>
           @if (form.dirty) {
-            <p class="unsaved-hint">You have unsaved changes.</p>
+            <p class="unsaved-hint">{{ 'common.unsavedChanges' | translate }}</p>
           }
         }
       </div>

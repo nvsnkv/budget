@@ -11,13 +11,13 @@
             />
           </th>
         }
-        <th class="col-source">Source</th>
-        <th class="col-sink">Sink</th>
-        <th class="col-fee">Fee</th>
-        <th class="col-comment">Comment</th>
-        <th class="col-accuracy">Accuracy</th>
+        <th class="col-source">{{ 'transfersTable.source' | translate }}</th>
+        <th class="col-sink">{{ 'transfersTable.sink' | translate }}</th>
+        <th class="col-fee">{{ 'transfersTable.fee' | translate }}</th>
+        <th class="col-comment">{{ 'transfersTable.comment' | translate }}</th>
+        <th class="col-accuracy">{{ 'transfer.accuracy' | translate }}</th>
         @if (showActions()) {
-          <th class="col-actions">Actions</th>
+          <th class="col-actions">{{ 'operationsTable.actions' | translate }}</th>
         }
       </tr>
     </thead>
@@ -80,7 +80,7 @@
                     appearance="primary"
                     size="s"
                     (click)="registerTransfer(transfer)">
-                    Register
+                    {{ 'transfersTable.register' | translate }}
                   </button>
                 }
                 <button 
@@ -89,7 +89,7 @@
                   appearance="destructive"
                   size="s"
                   (click)="deleteTransfer(transfer)">
-                  Delete
+                  {{ 'common.delete' | translate }}
                 </button>
               </div>
             </td>
@@ -100,7 +100,7 @@
             <td [attr.colspan]="(showActions() ? 6 : 5) + (enableSelection() ? 1 : 0)">
               <div class="transfer-details">
                 <div class="operations-section">
-                  <h4>Operations in Transfer</h4>
+                  <h4>{{ 'transfersTable.operationsInTransfer' | translate }}</h4>
                   <app-operations-table 
                     [operations]="getTransferOperations(transfer)"
                     [showActions]="false">
@@ -113,7 +113,7 @@
       } @empty {
         <tr>
           <td [attr.colspan]="(showActions() ? 6 : 5) + (enableSelection() ? 1 : 0)" class="empty-state">
-            No transfers found.
+            {{ 'transfersTable.noTransfers' | translate }}
           </td>
         </tr>
       }

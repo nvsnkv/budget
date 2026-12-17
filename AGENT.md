@@ -70,7 +70,9 @@ npm run test:e2e       # Playwright smoke suites; boots `ng serve` itself via we
 
 - Node version: `engines` allows `^22.22.3 || ^24.15.0 || >=26`; `.nvmrc` (used by CI) pins 24.
 - Styling is **Less**; components use the `app-` prefix; UI kit is Taiga UI 5.
-- E2E specs live in `e2e/smoke/` with API mocks in `e2e/fixtures/api-mocks.ts`.
+- E2E specs live in `e2e/smoke/` with API mocks in `e2e/fixtures/api-mocks.ts`; every spec gets a
+  fresh en-US context, so they assert English texts and `data-testid`s — never translated labels
+  (use `data-testid` for language-independent locators).
 
 ### CI
 
@@ -106,6 +108,17 @@ curl -k https://localhost:7237/admin/patch-db   # apply EF migrations to both co
   touching persistence of criteria or their evaluation must round-trip through that parser — check
   `Utilities/…Expressions.Tests` and the YAML serialization in `Utilities/…Yaml` when changing shapes.
 - **Money**: amounts use the `NMoneys` library, not raw decimals.
+- **Localization (frontend)**: the Angular client UI ships in English and Russian. Never hardcode
+  user-facing strings in templates or TypeScript — add a key to
+  `budget-client/src/app/i18n/dictionaries/en.ts` (the source of truth) **and** `ru.ts`; the
+  compiler fails the build if the Russian dictionary misses an English key. Templates render keys
+  via the `translate` pipe (import `TranslatePipe` in the component), TS via injected
+  `I18nService`. Count-bearing labels use `translatePlural` (`prefix.one`/`prefix.other` in
+  English, plus `prefix.few`/`prefix.many` in Russian). Backend-provided data (operation
+  descriptions, criterion names/notes, API-returned messages) is *not* translated. Keep
+  `data-testid`s language-independent — nav links are keyed by stable `nav.*` identifiers, not by
+  their translated labels. Full reference: the "Localization (i18n)" section of
+  `budget-client/README.md`.
 - **Migrations**: two independent `DbContext`s (budget + identity) each with their own migration
   history; deployments apply them via `GET /admin/patch-db`. New migrations go into the matching
   `Migrations/` folder of the owning project.

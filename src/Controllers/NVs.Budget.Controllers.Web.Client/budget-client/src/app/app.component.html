@@ -1,7 +1,7 @@
 <tui-root [attr.tuiTheme]="isDarkTheme() ? 'dark' : null">
     <header tuiNavigationHeader class="flex-space-between">
             <span class="flex">
-                <span tuiNavigationLogo> <a routerLink="/" tuiLink>The Budget.</a></span>
+                <span tuiNavigationLogo> <a routerLink="/" tuiLink>{{ 'shell.logo' | translate }}</a></span>
                 @if (appVersion(); as appVersion) {
                     <span class="app-version">v{{ appVersion }}</span>
                 }
@@ -12,25 +12,26 @@
             <span class="flex">
                 @if (navLinks(); as navLinks) {
                     <nav class="budget-navigation">
-                        @for (link of navLinks; track link.label) {
+                        @for (link of navLinks; track link.key) {
                             <a
                                 tuiLink
                                 [routerLink]="link.commands"
-                                [attr.data-testid]="'nav-link-' + link.label"
+                                [attr.data-testid]="'nav-link-' + link.key"
                                 routerLinkActive="active-nav-link"
-                                [routerLinkActiveOptions]="{ exact: link.label !== 'operations' }"
+                                [routerLinkActiveOptions]="{ exact: link.key !== 'operations' }"
                             >
                                 {{ link.label }}
                             </a>
                         }
                     </nav>
                 }
+                <app-language-selector />
                 <button
                     tuiIconButton
                     appearance="icon"
                     size="s"
                     (click)="toggleTheme()"
-                    [attr.aria-label]="isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
+                    [attr.aria-label]="isDarkTheme() ? ('common.switchToLightTheme' | translate) : ('common.switchToDarkTheme' | translate)"
                 >
                     <tui-icon [icon]="isDarkTheme() ? '@tui.sun' : '@tui.moon'" />
                 </button>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OperationsApiService } from '../operations-api.service';
 import { OperationResponse } from '../../budget/models';
@@ -12,6 +12,8 @@ import { NotificationService } from '../shared/notification.service';
 import { OperationsHelperService } from '../shared/operations-helper.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
 import { CriteriaExample } from '../shared/models/example.interface';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-duplicates-list',
@@ -22,7 +24,7 @@ import { CriteriaExample } from '../shared/models/example.interface';
     TuiTitle,
     OperationsTableComponent,
     CriteriaFilterComponent
-  ],
+  , TranslatePipe],
   templateUrl: './duplicates-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./duplicates-list.component.less']
@@ -32,6 +34,7 @@ export class DuplicatesListComponent {
   private readonly router = inject(Router);
   private readonly operationsApi = inject(OperationsApiService);
   private readonly notificationService = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
   private readonly operationsHelper = inject(OperationsHelperService);
 
   readonly budgetId: string = this.route.snapshot.params['budgetId'];
@@ -39,13 +42,13 @@ export class DuplicatesListComponent {
   duplicateGroups = signal<OperationResponse[][]>([]);
   isLoading = signal(false);
 
-  criteriaExamples: CriteriaExample[] = [
-    { label: 'All operations:', code: 'o => true' },
-    { label: 'Specific year:', code: 'o => o.Timestamp.Year == 2024' },
-    { label: 'Negative amounts only:', code: 'o => o.Amount.Amount < 0' },
-    { label: 'By description contains:', code: 'o => o.Description.Contains("coffee")' },
-    { label: 'Recent operations:', code: 'o => o.Timestamp > DateTime.Now.AddDays(-30)' }
-  ];
+  readonly criteriaExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.allOperations'), code: 'o => true' },
+    { label: this.i18n.translate('examples.specificYear'), code: 'o => o.Timestamp.Year == 2024' },
+    { label: this.i18n.translate('examples.negativeAmountsOnly'), code: 'o => o.Amount.Amount < 0' },
+    { label: this.i18n.translate('examples.byDescriptionContains'), code: 'o => o.Description.Contains("coffee")' },
+    { label: this.i18n.translate('examples.recentOperations'), code: 'o => o.Timestamp > DateTime.Now.AddDays(-30)' }
+  ]);
 
   constructor() {
     this.loadDuplicates('o => true');
@@ -60,7 +63,7 @@ export class DuplicatesListComponent {
         this.isLoading.set(false);
       },
       error: (error) => {
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load duplicates');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('duplicates.loadFailed'));
         this.notificationService.showError(errorMessage).subscribe();
         this.isLoading.set(false);
       }
@@ -95,7 +98,7 @@ export class DuplicatesListComponent {
     const count = operations.length;
     if (count === 0) return;
 
-    const confirmMessage = `Are you sure you want to delete ${count} operation${count === 1 ? '' : 's'}?\n\nThis action cannot be undone.`;
+    const confirmMessage = this.i18n.translatePlural('operationsList.deleteConfirmation', count);
 
     if (!confirm(confirmMessage)) {
       return;
@@ -108,16 +111,16 @@ export class DuplicatesListComponent {
         this.isLoading.set(false);
 
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map((e: any) => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to delete operations: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map((e: any) => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.deleteFailedWith', { message: errorMessage })).subscribe();
         } else {
-          this.notificationService.showSuccess(`Deleted ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.deleted', count)).subscribe();
           this.loadDuplicates('o => true');
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to delete operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.deleteFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -131,17 +134,17 @@ export class DuplicatesListComponent {
         this.isLoading.set(false);
 
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to update operations: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.updateFailedWith', { message: errorMessage })).subscribe();
         } else {
           const count = result.updatedOperations?.length ?? operations.length;
-          this.notificationService.showSuccess(`Updated ${count} operation${count === 1 ? '' : 's'} successfully`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('operationsList.updated', count)).subscribe();
           this.loadDuplicates('o => true');
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.updateFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -154,8 +157,8 @@ export class DuplicatesListComponent {
     this.operationsHelper.updateOperation(this.budgetId, operation).subscribe({
       next: (result) => {
         if (result.errors && result.errors.length > 0) {
-          const errorMessage = result.errors.map(e => e.message || 'Unknown error').join('; ');
-          this.notificationService.showError(`Failed to update notes: ${errorMessage}`).subscribe();
+          const errorMessage = result.errors.map(e => e.message || this.i18n.translate('common.unknownError')).join('; ');
+          this.notificationService.showError(this.i18n.translate('operationsList.notesFailedWith', { message: errorMessage })).subscribe();
           if (current) {
             current.notes = previousNotes;
           }
@@ -166,7 +169,7 @@ export class DuplicatesListComponent {
         this.replaceOperation(updatedOperation);
       },
       error: (error) => {
-        const errorMessage = this.notificationService.handleError(error, 'Failed to update notes');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('operationsList.notesFailed'));
         this.notificationService.showError(errorMessage).subscribe();
         if (current) {
           current.notes = previousNotes;

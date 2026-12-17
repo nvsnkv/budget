@@ -5,13 +5,14 @@ import { TuiButton, TuiDataList, TuiDropdown } from '@taiga-ui/core';
 import { TuiChevron } from '@taiga-ui/kit'
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-budget-selector',
   templateUrl: './budget-selector.component.html',
   styleUrls: ['./budget-selector.component.less'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TuiButton, TuiChevron, TuiDataList, TuiDropdown, RouterLink]
+  imports: [TuiButton, TuiChevron, TuiDataList, TuiDropdown, RouterLink, TranslatePipe]
 })
 export class BudgetSelectorComponent {
   private readonly budgetIdPattern = new RegExp("^/budget/([^/]+)");

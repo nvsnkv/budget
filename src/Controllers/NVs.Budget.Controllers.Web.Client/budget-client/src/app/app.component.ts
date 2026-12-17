@@ -9,10 +9,36 @@ import { filter } from "rxjs";
 import { BudgetSelectorComponent } from "./budget/budget-selector/budget-selector.component";
 import { ThemeService } from "./theme.service";
 import { AppVersionService } from "./app-version.service";
+import { I18nService } from "./i18n/i18n.service";
+import { TranslationKey } from "./i18n/dictionaries/en";
+import { TranslatePipe } from "./i18n/translate.pipe";
+import { LanguageSelectorComponent } from "./i18n/language-selector/language-selector.component";
+
+/** Stable navigation link identifiers; also used in data-testid and the nav.* dictionary keys. */
+export type NavLinkKey =
+    | 'logbook'
+    | 'operations'
+    | 'details'
+    | 'taggingCriteria'
+    | 'transferCriteria'
+    | 'logbookCriteria'
+    | 'readingSettings'
+    | 'retag'
+    | 'bulkChanges'
+    | 'import'
+    | 'manualImport'
+    | 'delete'
+    | 'transfers';
+
+interface NavLink {
+    key: NavLinkKey;
+    label: string;
+    commands: string[];
+}
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, AuthComponent, TuiRoot, TuiNavigation, TuiBlockStatus, RouterLink, RouterLinkActive, BudgetSelectorComponent, TuiButton, TuiIcon],
+  imports: [RouterOutlet, AuthComponent, TuiRoot, TuiNavigation, TuiBlockStatus, RouterLink, RouterLinkActive, BudgetSelectorComponent, LanguageSelectorComponent, TuiButton, TuiIcon, TranslatePipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -29,6 +55,7 @@ export class AppComponent {
   private readonly theme = inject(ThemeService);
   private readonly versionService = inject(AppVersionService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   readonly appVersion = toSignal(this.versionService.getVersion(), { initialValue: null as string | null });
   readonly currentUser = this.user.currentUser;
@@ -50,7 +77,7 @@ export class AppComponent {
     this.budgetIdPattern.exec(this.currentUrl())?.[1] ?? null
   );
 
-  readonly navLinks = computed<{ label: string; commands: string[] }[]>(() => {
+  readonly navLinks = computed<NavLink[]>(() => {
     const url = this.currentUrl();
     const budgetId = this.selectedBudgetId();
 
@@ -64,36 +91,39 @@ export class AppComponent {
 
     const isDetailsSelected = this.detailsContextPattern.test(url);
     const isReadingSettingsSelected = this.readingSettingsContextPattern.test(url);
-    const baseLinks = [
-      { label: 'logbook', commands: ['/budget', budgetId, 'operations', 'logbook'] },
-      { label: 'operations', commands: ['/budget', budgetId, 'operations'] },
-      { label: 'details', commands: ['/budget', budgetId, 'details'] }
+    const baseLinks: { key: NavLinkKey; commands: string[] }[] = [
+      { key: 'logbook', commands: ['/budget', budgetId, 'operations', 'logbook'] },
+      { key: 'operations', commands: ['/budget', budgetId, 'operations'] },
+      { key: 'details', commands: ['/budget', budgetId, 'details'] }
     ];
 
     if (isDetailsSelected || isReadingSettingsSelected) {
       baseLinks.push(
-        { label: 'tagging criteria', commands: ['/budget', budgetId, 'details', 'tagging'] },
-        { label: 'transfer criteria', commands: ['/budget', budgetId, 'details', 'transfers'] },
-        { label: 'logbook criteria', commands: ['/budget', budgetId, 'details', 'logbook'] },
-        { label: 'file reading settings', commands: ['/budget', budgetId, 'reading-settings'] },
+        { key: 'taggingCriteria', commands: ['/budget', budgetId, 'details', 'tagging'] },
+        { key: 'transferCriteria', commands: ['/budget', budgetId, 'details', 'transfers'] },
+        { key: 'logbookCriteria', commands: ['/budget', budgetId, 'details', 'logbook'] },
+        { key: 'readingSettings', commands: ['/budget', budgetId, 'reading-settings'] },
       );
     }
 
-    if (this.operationsContextPattern.test(url)) {
-      return [
-        { label: 'logbook', commands: ['/budget', budgetId, 'operations', 'logbook'] },
-        { label: 'operations', commands: ['/budget', budgetId, 'operations'] },
-        { label: 'retag', commands: ['/budget', budgetId, 'operations', 'retag'] },
-        { label: 'bulk changes', commands: ['/budget', budgetId, 'operations', 'bulk-changes'] },
-        { label: 'import', commands: ['/budget', budgetId, 'operations', 'import'] },
-        { label: 'manual import', commands: ['/budget', budgetId, 'operations', 'manual-import'] },
-        { label: 'delete', commands: ['/budget', budgetId, 'operations', 'delete'] },
-        { label: 'transfers', commands: ['/budget', budgetId, 'transfers'] },
-        { label: 'details', commands: ['/budget', budgetId, 'details'] }
-      ];
-    }
+    const links: { key: NavLinkKey; commands: string[] }[] = this.operationsContextPattern.test(url)
+      ? [
+          { key: 'logbook', commands: ['/budget', budgetId, 'operations', 'logbook'] },
+          { key: 'operations', commands: ['/budget', budgetId, 'operations'] },
+          { key: 'retag', commands: ['/budget', budgetId, 'operations', 'retag'] },
+          { key: 'bulkChanges', commands: ['/budget', budgetId, 'operations', 'bulk-changes'] },
+          { key: 'import', commands: ['/budget', budgetId, 'operations', 'import'] },
+          { key: 'manualImport', commands: ['/budget', budgetId, 'operations', 'manual-import'] },
+          { key: 'delete', commands: ['/budget', budgetId, 'operations', 'delete'] },
+          { key: 'transfers', commands: ['/budget', budgetId, 'transfers'] },
+          { key: 'details', commands: ['/budget', budgetId, 'details'] }
+        ]
+      : baseLinks;
 
-    return baseLinks;
+    return links.map(link => ({
+      ...link,
+      label: this.i18n.translate(`nav.${link.key}` as TranslationKey)
+    }));
   });
 
   toggleTheme(): void {

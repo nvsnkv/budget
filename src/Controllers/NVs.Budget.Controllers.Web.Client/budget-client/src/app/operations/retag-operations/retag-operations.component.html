@@ -1,11 +1,11 @@
 <div class="retag-container">
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="retag-card">
-      <h2 tuiTitle size="l">Retag Operations</h2>
+      <h2 tuiTitle size="l">{{ 'retag.title' | translate }}</h2>
 
       <app-criteria-filter
         [initialCriteria]="currentCriteria"
-        [examples]="criteriaExamples"
+        [examples]="criteriaExamples()"
         [showExamplesInitially]="false"
         (criteriaSubmitted)="retagOperations($event)">
         
@@ -16,7 +16,7 @@
               type="checkbox" 
               [(ngModel)]="fromScratch"
             />
-            Retag from scratch (remove all existing tags first)
+            {{ 'retag.fromScratch' | translate }}
           </label>
         </div>
       </app-criteria-filter>
@@ -29,24 +29,24 @@
             appearance="flat"
             size="m"
             (click)="resetResult()">
-            Reset Results
+            {{ 'common.resetResults' | translate }}
           </button>
         }
       </div>
 
       @if (retagResult(); as result) {
         <div class="retag-result">
-          <h3 tuiTitle size="m">Retagging Results</h3>
+          <h3 tuiTitle size="m">{{ 'retag.results' | translate }}</h3>
           <div class="result-stats">
             @if (result.successes.length > 0) {
               <div class="stat-item success">
-                <span class="stat-label">Successes:</span>
+                <span class="stat-label">{{ 'operationResult.successes' | translate }}</span>
                 <span class="stat-value">{{ result.successes.length }}</span>
               </div>
             }
             @if (result.errors.length > 0) {
               <div class="stat-item error">
-                <span class="stat-label">Errors:</span>
+                <span class="stat-label">{{ 'operationResult.errors' | translate }}</span>
                 <span class="stat-value">{{ result.errors.length }}</span>
               </div>
             }

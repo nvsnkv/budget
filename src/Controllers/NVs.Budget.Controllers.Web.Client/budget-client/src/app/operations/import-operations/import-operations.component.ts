@@ -8,6 +8,8 @@ import { TuiButton, TuiLoader, TuiTitle, TuiLabel, TuiInput } from '@taiga-ui/co
 import { TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { NotificationService } from '../shared/notification.service';
 import { ImportResultViewComponent } from '../shared/components/import-result-view/import-result-view.component';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-import-operations',
@@ -22,7 +24,7 @@ import { ImportResultViewComponent } from '../shared/components/import-result-vi
     TuiDataListWrapper,
     TuiSelect,
     ImportResultViewComponent
-  ],
+  , TranslatePipe],
   templateUrl: './import-operations.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./import-operations.component.less']
@@ -48,6 +50,7 @@ export class ImportOperationsComponent {
     private operationsApi: OperationsApiService,
     private budgetApi: BudgetApiService,
     private notificationService: NotificationService,
+    private i18n: I18nService,
     route: ActivatedRoute
   ) {
     this.budgetId = route.snapshot.params['budgetId'];
@@ -63,7 +66,7 @@ export class ImportOperationsComponent {
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load budget');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('import.loadBudgetFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });
@@ -83,7 +86,7 @@ export class ImportOperationsComponent {
     const budget = this.budget();
     const file = this.selectedFile();
     if (!file || !budget) {
-      this.notificationService.showError('Please select a CSV file first').subscribe();
+      this.notificationService.showError(this.i18n.translate('import.selectFileFirst')).subscribe();
       return;
     }
 
@@ -105,18 +108,18 @@ export class ImportOperationsComponent {
         this.importResult.set(result);
 
         if (result.errors.length === 0) {
-          this.notificationService.showSuccess(`Successfully imported ${result.registeredOperations.length} operations`).subscribe();
+          this.notificationService.showSuccess(this.i18n.translatePlural('import.imported', result.registeredOperations.length)).subscribe();
           this.operationsApi.triggerRefresh(this.budgetId);
         } else {
-          const errorMessage = result.errors.length > 5 
-            ? `Import completed with ${result.errors.length} errors. Check the results below.`
-            : `Import completed with errors. See details below.`;
+          const errorMessage = result.errors.length > 5
+            ? this.i18n.translate('import.completedWithErrorsCount', { count: result.errors.length })
+            : this.i18n.translate('import.completedWithErrors');
           this.notificationService.showError(errorMessage).subscribe();
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to import operations');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('import.importFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

@@ -7,7 +7,7 @@
       appearance="flat"
       size="xs"
       (click)="toggle()">
-      {{ expanded() ? '▼ Hide' : '▶ Show' }}
+      {{ (expanded() ? 'common.hide' : 'common.show') | translate }}
     </button>
   </div>
   

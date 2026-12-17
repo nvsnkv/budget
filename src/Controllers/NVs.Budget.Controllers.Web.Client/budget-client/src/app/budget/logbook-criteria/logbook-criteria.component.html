@@ -1,26 +1,26 @@
 <div class="screen-container">
   @if (loading()) {
     <tui-loader [loading]="true">
-      <div class="loading-placeholder">Loading budget...</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
     </tui-loader>
   } @else if (loadFailed()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Failed to load budget.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.loadFailed' | translate }}</div>
       <div class="retry-actions">
-        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">Retry</button>
+        <button tuiButton type="button" appearance="secondary" size="m" (click)="retryLoad()">{{ 'common.retry' | translate }}</button>
       </div>
     </div>
   } @else if (notFound()) {
     <div class="screen-card">
-      <div class="loading-placeholder">Budget not found or access denied.</div>
+      <div class="loading-placeholder">{{ 'budgetDetail.notFound' | translate }}</div>
     </div>
   } @else {
     <tui-loader [overlay]="true" [loading]="saving()">
       <div class="screen-card">
         <div class="screen-header">
           <div class="screen-title">
-            <h2 tuiTitle size="l">Logbook Criteria</h2>
-            <p class="screen-subtitle">{{ budget()!.name }} — rules that build month-to-month expense aggregation</p>
+            <h2 tuiTitle size="l">{{ 'logbookCriteria.title' | translate }}</h2>
+            <p class="screen-subtitle">{{ budget()!.name }} — {{ 'logbookCriteria.subtitle' | translate }}</p>
           </div>
           <div class="header-actions">
             @if (isEditMode()) {
@@ -30,7 +30,7 @@
                 appearance="secondary"
                 size="m"
                 (click)="addLogbookCriteria()">
-                + Add Criteria
+                {{ 'logbookCriteria.addCriteria' | translate }}
               </button>
               <button
                 tuiButton
@@ -38,7 +38,7 @@
                 appearance="destructive"
                 size="m"
                 (click)="removeLogbookCriteria(selectedLogbookCriteriaIndex())">
-                Remove Selected
+                {{ 'logbookCriteria.removeSelected' | translate }}
               </button>
               <button
                 tuiButton
@@ -47,7 +47,7 @@
                 size="m"
                 [disabled]="form.invalid || saving()"
                 (click)="save()">
-                Save
+                {{ 'common.save' | translate }}
               </button>
               <button
                 tuiButton
@@ -56,7 +56,7 @@
                 size="m"
                 [disabled]="saving()"
                 (click)="cancelEdit()">
-                Cancel
+                {{ 'common.cancel' | translate }}
               </button>
             } @else {
               <button
@@ -65,7 +65,7 @@
                 appearance="primary"
                 size="m"
                 (click)="startEdit()">
-                Edit Criteria
+                {{ 'transfer.editCriteria' | translate }}
               </button>
             }
           </div>
@@ -74,18 +74,18 @@
         @if (isEditMode()) {
           <form [formGroup]="form">
             @if (logbookCriteriaCollection.errors?.['duplicateLogbookCriteriaNames']) {
-              <div class="validation-error">LogbookCriteria names must be unique.</div>
+              <div class="validation-error">{{ 'logbookCriteria.namesMustBeUnique' | translate }}</div>
             }
 
             <div class="select-field criteria-selector">
-              <label class="select-label">Selected Criteria</label>
+              <label class="select-label">{{ 'logbookCriteria.selectedCriteria' | translate }}</label>
               <select class="tui-select"
                       [ngModel]="selectedLogbookCriteriaIndex()"
                       (ngModelChange)="setSelectedLogbookCriteriaIndex($event)"
                       [ngModelOptions]="{standalone: true}">
                 @for (criterion of logbookCriteriaCollection.controls; track $index; let idx = $index) {
                   <option [ngValue]="idx">
-                    {{ criterion.get('description')?.value || ('Criteria ' + (idx + 1)) }}
+                    {{ criterion.get('description')?.value || ('logbookCriteria.fallbackName' | translate: {index: idx + 1}) }}
                   </option>
                 }
               </select>
@@ -96,11 +96,11 @@
         } @else {
           @if ((budget()!.logbookCriteria ?? []).length === 0) {
             <div class="empty-state">
-              No logbook criteria configured. Edit criteria to define how operations are aggregated.
+              {{ 'logbookCriteria.emptyState' | translate }}
             </div>
           } @else {
             <div class="select-field criteria-selector">
-              <label class="select-label">Display Criteria</label>
+              <label class="select-label">{{ 'logbookCriteria.displayCriteria' | translate }}</label>
               <select class="tui-select"
                       [ngModel]="displayedReadOnlyLogbookCriteriaDescription()"
                       (ngModelChange)="selectedReadOnlyLogbookCriteriaDescription.set($event)"
@@ -124,34 +124,34 @@
 <ng-template #editorNode let-group>
   <div class="logbook-node" [formGroup]="$any(group)">
     <tui-textfield>
-      <label tuiLabel>Name</label>
-      <input tuiInput formControlName="description" type="text" placeholder="Unique criteria name (shown as logbook row)" />
+      <label tuiLabel>{{ 'budgetDetail.name' | translate }}</label>
+      <input tuiInput formControlName="description" type="text" [placeholder]="'logbookCriteria.namePlaceholder' | translate" />
     </tui-textfield>
 
     <tui-textfield>
-      <label tuiLabel>Description (optional)</label>
+      <label tuiLabel>{{ 'logbookCriteria.descriptionOptional' | translate }}</label>
       <textarea
         tuiTextarea
         formControlName="note"
         rows="2"
-        placeholder="Explanation shown when hovering the question mark icon in the logbook"
+        [placeholder]="'logbookCriteria.notePlaceholder' | translate"
       ></textarea>
     </tui-textfield>
 
     <div class="radio-group">
-      <label class="radio-label">Criteria Type:</label>
+      <label class="radio-label">{{ 'logbookCriteria.criteriaTypeLabel' | translate }}</label>
       <div class="radio-options">
         <label class="radio-option">
           <input type="radio" formControlName="criteriaType" value="group" />
-          Group
+          {{ 'logbookCriteria.typeGroup' | translate }}
         </label>
         <label class="radio-option">
           <input type="radio" formControlName="criteriaType" value="tag-based" />
-          Tag-Based
+          {{ 'logbookCriteria.typeTagBased' | translate }}
         </label>
         <label class="radio-option">
           <input type="radio" formControlName="criteriaType" value="criteria-based" />
-          Criteria-Based (expression)
+          {{ 'logbookCriteria.typeCriteriaBased' | translate }}
         </label>
       </div>
     </div>
@@ -161,7 +161,7 @@
       <div class="checkbox-field">
         <label>
           <input type="checkbox" formControlName="isUniversal" />
-          Universal (matches all operations)
+          {{ 'logbookCriteria.universal' | translate }}
         </label>
       </div>
     }
@@ -169,9 +169,9 @@
     <!-- Tag-Based Fields -->
     @if ($any(group).get('criteriaType')?.value === 'tag-based') {
       <div class="select-field">
-        <label class="select-label">Type</label>
+        <label class="select-label">{{ 'common.type' | translate }}</label>
         <select class="tui-select" formControlName="type">
-          <option value="">Select type...</option>
+          <option value="">{{ 'logbookCriteria.selectTypePlaceholder' | translate }}</option>
           @for (typeOption of tagBasedCriterionTypes; track typeOption) {
             <option [value]="typeOption">{{ typeOption }}</option>
           }
@@ -179,51 +179,51 @@
       </div>
 
       <tui-textfield>
-        <label tuiLabel>Tags (comma-separated)</label>
-        <input tuiInput formControlName="tags" type="text" placeholder="Tag1, Tag2, Tag3" />
+        <label tuiLabel>{{ 'logbookCriteria.tagsLabel' | translate }}</label>
+        <input tuiInput formControlName="tags" type="text" [placeholder]="'logbookCriteria.tagsPlaceholder' | translate" />
       </tui-textfield>
     }
 
     <!-- Criteria-Based Fields -->
     @if ($any(group).get('criteriaType')?.value === 'criteria-based') {
       <tui-textfield>
-        <label tuiLabel>Criteria Expression</label>
-        <textarea tuiTextarea formControlName="criteria" rows="3" placeholder="e.g., o => o.Amount.Amount > 0"></textarea>
+        <label tuiLabel>{{ 'logbookCriteria.criteriaExpression' | translate }}</label>
+        <textarea tuiTextarea formControlName="criteria" rows="3" [placeholder]="'logbookCriteria.expressionPlaceholder' | translate"></textarea>
       </tui-textfield>
     }
 
     <!-- Precondition -->
     <tui-textfield>
-      <label tuiLabel>Precondition Expression (Optional)</label>
-      <textarea tuiTextarea formControlName="precondition" rows="2" placeholder="e.g., o => o.Amount.Amount > 0"></textarea>
+      <label tuiLabel>{{ 'logbookCriteria.preconditionLabel' | translate }}</label>
+      <textarea tuiTextarea formControlName="precondition" rows="2" [placeholder]="'logbookCriteria.expressionPlaceholder' | translate"></textarea>
     </tui-textfield>
 
     <!-- Substitution -->
     @if ($any(group).get('criteriaType')?.value === 'group' && !$any(group).get('isUniversal')?.value) {
       <tui-textfield>
-        <label tuiLabel>Substitution Expression (Optional)</label>
-        <textarea tuiTextarea formControlName="substitution" rows="2" placeholder="e.g., o => o.Description"></textarea>
+        <label tuiLabel>{{ 'logbookCriteria.substitutionLabel' | translate }}</label>
+        <textarea tuiTextarea formControlName="substitution" rows="2" [placeholder]="'logbookCriteria.substitutionPlaceholder' | translate"></textarea>
       </tui-textfield>
     }
 
     <!-- Subcriteria (recursive) -->
     <div class="subcriteria-section">
       <div class="subcriteria-header">
-        <h4 tuiTitle size="s">Subcriteria</h4>
+        <h4 tuiTitle size="s">{{ 'logbookCriteria.subcriteria' | translate }}</h4>
         <button
           tuiButton
           type="button"
           appearance="flat"
           size="s"
           (click)="addSubcriterion($any(group))">
-          + Add Subcriterion
+          {{ 'logbookCriteria.addSubcriterion' | translate }}
         </button>
       </div>
 
       @for (subcriterion of getSubcriteria($any(group)).controls; track $index; let idx = $index) {
         <div class="subcriterion-card">
           <div class="subcriterion-header">
-            <span>{{ $any(subcriterion).get('description')?.value || ('Subcriterion ' + (idx + 1)) }}</span>
+            <span>{{ $any(subcriterion).get('description')?.value || ('logbookCriteria.subcriterionFallbackName' | translate: {index: idx + 1}) }}</span>
             <div class="subcriterion-actions">
               <button
                 tuiButton
@@ -232,7 +232,7 @@
                 size="xs"
                 [disabled]="!canMoveSubcriterion($any(group), idx, -1)"
                 (click)="moveSubcriterion($any(group), idx, -1)">
-                Move Up
+                {{ 'common.moveUp' | translate }}
               </button>
               <button
                 tuiButton
@@ -241,7 +241,7 @@
                 size="xs"
                 [disabled]="!canMoveSubcriterion($any(group), idx, 1)"
                 (click)="moveSubcriterion($any(group), idx, 1)">
-                Move Down
+                {{ 'common.moveDown' | translate }}
               </button>
               <button
                 tuiButton
@@ -249,7 +249,7 @@
                 appearance="flat"
                 size="xs"
                 (click)="removeSubcriterion($any(group), idx)">
-                Remove
+                {{ 'common.remove' | translate }}
               </button>
             </div>
           </div>
@@ -265,35 +265,35 @@
 <ng-template #displayNode let-criteria let-level="level">
   <div class="criterion-card" [style.margin-left.rem]="level * 2">
     <div class="criterion-row">
-      <span class="criterion-label">Name:</span>
-      <span class="criterion-value">{{ criteria.description || 'N/A' }}</span>
+      <span class="criterion-label">{{ 'budgetDetail.name' | translate }}:</span>
+      <span class="criterion-value">{{ criteria.description || ('logbookCriteria.notAvailable' | translate) }}</span>
     </div>
     @if (criteria.note) {
       <div class="criterion-row">
-        <span class="criterion-label">Description:</span>
+        <span class="criterion-label">{{ 'logbookCriteria.description' | translate }}:</span>
         <span class="criterion-value">{{ criteria.note }}</span>
       </div>
     }
     @if (criteria.subcriteria && criteria.subcriteria.length > 0) {
       <div class="criterion-row">
-        <span class="criterion-label">Type:</span>
-        <span tuiChip size="m">Group</span>
+        <span class="criterion-label">{{ 'common.type' | translate }}:</span>
+        <span tuiChip size="m">{{ 'logbookCriteria.typeGroup' | translate }}</span>
       </div>
     }
     @if (criteria.isUniversal) {
       <div class="criterion-row">
-        <span tuiChip size="s" appearance="outline">Universal (matches all operations)</span>
+        <span tuiChip size="s" appearance="outline">{{ 'logbookCriteria.universal' | translate }}</span>
       </div>
     }
     @if (criteria.type) {
       <div class="criterion-row">
-        <span class="criterion-label">Type:</span>
+        <span class="criterion-label">{{ 'common.type' | translate }}:</span>
         <span tuiChip size="s">{{ criteria.type }}</span>
       </div>
     }
     @if (criteria.tags && criteria.tags.length > 0) {
       <div class="criterion-row">
-        <span class="criterion-label">Tags:</span>
+        <span class="criterion-label">{{ 'logbookCriteria.tagsLabel' | translate }}:</span>
         <div class="tags-list">
           @for (tag of criteria.tags; track tag) {
             <span tuiChip size="s">{{ tag }}</span>
@@ -303,19 +303,19 @@
     }
     @if (criteria.criteria) {
       <div class="criterion-row">
-        <span class="criterion-label">Criteria:</span>
+        <span class="criterion-label">{{ 'logbookCriteria.criteria' | translate }}:</span>
         <code class="criterion-value">{{ criteria.criteria }}</code>
       </div>
     }
     @if (criteria.precondition) {
       <div class="criterion-row">
-        <span class="criterion-label">Precondition:</span>
+        <span class="criterion-label">{{ 'logbookCriteria.precondition' | translate }}:</span>
         <code class="criterion-value">{{ criteria.precondition }}</code>
       </div>
     }
     @if (criteria.substitution) {
       <div class="criterion-row">
-        <span class="criterion-label">Substitution:</span>
+        <span class="criterion-label">{{ 'logbookCriteria.substitution' | translate }}:</span>
         <code class="criterion-value">{{ criteria.substitution }}</code>
       </div>
     }
@@ -323,7 +323,7 @@
     <!-- Recursively display subcriteria -->
     @if (criteria.subcriteria && criteria.subcriteria.length > 0) {
       <div class="subcriteria-display">
-        <h4 class="subcriteria-title">Subcriteria:</h4>
+        <h4 class="subcriteria-title">{{ 'logbookCriteria.subcriteria' | translate }}:</h4>
         @for (sub of criteria.subcriteria; track $index) {
           <ng-container *ngTemplateOutlet="displayNode; context: { $implicit: sub, level: level + 1 }" />
         }

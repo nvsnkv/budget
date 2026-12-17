@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, switchMap, throwError } from 'rxjs';
+import { I18nService } from '../../i18n/i18n.service';
 import { OperationsApiService } from '../operations-api.service';
 import { BudgetApiService } from '../../budget/budget-api.service';
 import { OperationResponse, BudgetResponse, UpdateResultResponse, DeleteResultResponse } from '../../budget/models';
@@ -8,6 +9,8 @@ import { OperationResponse, BudgetResponse, UpdateResultResponse, DeleteResultRe
   providedIn: 'root'
 })
 export class OperationsHelperService {
+  private readonly i18n = inject(I18nService);
+
   constructor(
     private operationsApi: OperationsApiService,
     private budgetApi: BudgetApiService
@@ -46,7 +49,7 @@ export class OperationsHelperService {
         const budget = budgetList.find((b: BudgetResponse) => b.id === budgetId);
         
         if (!budget) {
-          return throwError(() => new Error('Budget not found'));
+          return throwError(() => new Error(this.i18n.translate('common.budgetNotFound')));
         }
 
         const request = {

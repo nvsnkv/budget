@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,9 @@ import { TuiButton, TuiLoader, TuiTitle, TuiLabel, TuiInput, TuiCheckbox } from 
 import { TuiAccordion, TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { NotificationService } from '../shared/notification.service';
 import { CriteriaFilterComponent } from '../shared/components/criteria-filter/criteria-filter.component';
+import { I18nService } from '../../i18n/i18n.service';
+import { TranslatePipe } from '../../i18n/translate.pipe';
+import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 import { ExamplesSectionComponent } from '../shared/components/examples-section/examples-section.component';
 import { CriteriaExample } from '../shared/models/example.interface';
 import { LogbookEntryResponse, LogbookResponse, RangedLogbookEntryResponse, NamedRangeResponse } from '../../budget/models';
@@ -44,7 +47,9 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
     TuiSelect,
     CriteriaFilterComponent,
     DateFormatPipe,
-    CurrencyFormatPipe
+    CurrencyFormatPipe,
+    TranslatePipe,
+    TranslatePluralPipe
   ],
   templateUrl: './logbook-view.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,22 +84,22 @@ export class LogbookViewComponent {
   expandedRows = new Set<string>();
   private groupSorts = new Map<string, { rangeName: string; direction: 'asc' | 'desc' }>();
   
-  criteriaExamples: CriteriaExample[] = [
-    { label: 'All operations:', code: 'o => true' },
-    { label: 'Positive amounts:', code: 'o => o.Amount.Amount > 0' },
-    { label: 'Negative amounts:', code: 'o => o.Amount.Amount < 0' },
-    { label: 'Contains text:', code: 'o => o.Description.Contains("groceries")' },
-    { label: 'By tag:', code: 'o => o.Tags.Any(t => t.Value == "food")' },
-    { label: 'Amount range:', code: 'o => o.Amount.Amount >= -1000 && o.Amount.Amount <= -100' }
-  ];
+  readonly criteriaExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.allOperations'), code: 'o => true' },
+    { label: this.i18n.translate('examples.positiveAmounts'), code: 'o => o.Amount.Amount > 0' },
+    { label: this.i18n.translate('examples.negativeAmounts'), code: 'o => o.Amount.Amount < 0' },
+    { label: this.i18n.translate('examples.containsText'), code: 'o => o.Description.Contains("groceries")' },
+    { label: this.i18n.translate('examples.byTag'), code: 'o => o.Tags.Any(t => t.Value == "food")' },
+    { label: this.i18n.translate('examples.amountRange'), code: 'o => o.Amount.Amount >= -1000 && o.Amount.Amount <= -100' }
+  ]);
 
-  cronExamples: CriteriaExample[] = [
-    { label: 'Daily:', code: '0 0 * * *' },
-    { label: 'Weekly (Mondays):', code: '0 0 * * 1' },
-    { label: 'Monthly (1st day):', code: '0 0 1 * *' },
-    { label: 'Bi-weekly:', code: '0 0 1,15 * *' },
-    { label: 'Quarterly:', code: '0 0 1 1,4,7,10 *' }
-  ];
+  readonly cronExamples = computed<CriteriaExample[]>(() => [
+    { label: this.i18n.translate('examples.cronDaily'), code: '0 0 * * *' },
+    { label: this.i18n.translate('examples.cronWeeklyMondays'), code: '0 0 * * 1' },
+    { label: this.i18n.translate('examples.cronMonthly'), code: '0 0 1 * *' },
+    { label: this.i18n.translate('examples.cronBiWeekly'), code: '0 0 1,15 * *' },
+    { label: this.i18n.translate('examples.cronQuarterly'), code: '0 0 1 1,4,7,10 *' }
+  ]);
   private readonly relativeNumberFormat = new Intl.NumberFormat(undefined, {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2
@@ -106,6 +111,7 @@ export class LogbookViewComponent {
     private operationsApi: OperationsApiService,
     private budgetApi: BudgetApiService,
     private notificationService: NotificationService,
+    private i18n: I18nService,
     private logbookStateService: LogbookStateService
   ) {
     this.setDateRange('currentYear');
@@ -234,13 +240,13 @@ export class LogbookViewComponent {
         }
         
         if (result.errors.length > 0) {
-          const errorMessage = `Logbook loaded with ${result.errors.length} errors`;
+          const errorMessage = this.i18n.translate('logbookView.loadedWithErrors', { count: result.errors.length });
           this.notificationService.showWarning(errorMessage).subscribe();
         }
       },
       error: (error) => {
         this.isLoading.set(false);
-        const errorMessage = this.notificationService.handleError(error, 'Failed to load logbook');
+        const errorMessage = this.notificationService.handleError(error, this.i18n.translate('logbookView.loadFailed'));
         this.notificationService.showError(errorMessage).subscribe();
       }
     });

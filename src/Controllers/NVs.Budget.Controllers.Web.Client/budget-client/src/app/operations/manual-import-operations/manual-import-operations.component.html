@@ -2,7 +2,7 @@
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="manual-import-card">
       <div class="header">
-        <h2 tuiTitle size="l">Add Operations Manually</h2>
+        <h2 tuiTitle size="l">{{ 'manualImport.title' | translate }}</h2>
         <div class="header-actions">
           <button
             tuiButton
@@ -10,19 +10,19 @@
             appearance="flat"
             size="m"
             (click)="viewOperations()">
-            Back to Operations
+            {{ 'manualImport.backToOperations' | translate }}
           </button>
         </div>
       </div>
 
       @if (budget()) {
         <div class="filters-section">
-          <h3 tuiTitle size="m">Import Options</h3>
-          <label class="field-label" for="manual-transfer-confidence">Transfer Confidence Level (Optional)</label>
+          <h3 tuiTitle size="m">{{ 'manualImport.options' | translate }}</h3>
+          <label class="field-label" for="manual-transfer-confidence">{{ 'manualImport.transferConfidence' | translate }}</label>
           <select
             id="manual-transfer-confidence"
             [(ngModel)]="transferConfidenceLevel">
-            <option value="">Default</option>
+            <option value="">{{ 'manualImport.defaultConfidence' | translate }}</option>
             @for (item of confidenceItems; track item) {
               <option [value]="item">{{ item }}</option>
             }
@@ -31,14 +31,14 @@
 
         <div class="operations-section">
           <div class="section-header">
-            <h3 tuiTitle size="m">Operations</h3>
+            <h3 tuiTitle size="m">{{ 'manualImport.operations' | translate }}</h3>
             <button
               tuiButton
               type="button"
               appearance="secondary"
               size="s"
               (click)="addRow()">
-              + Add Row
+              {{ 'manualImport.addRow' | translate }}
             </button>
           </div>
 
@@ -46,11 +46,11 @@
             <table class="manual-table">
               <thead>
                 <tr>
-                  <th>Date & Time</th>
-                  <th>Amount</th>
-                  <th>Currency</th>
-                  <th>Description</th>
-                  <th>Attributes</th>
+                  <th>{{ 'operationsTable.dateAndTime' | translate }}</th>
+                  <th>{{ 'operationsTable.amount' | translate }}</th>
+                  <th>{{ 'manualImport.currency' | translate }}</th>
+                  <th>{{ 'operationsTable.description' | translate }}</th>
+                  <th>{{ 'operationsTable.attributes' | translate }}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -84,7 +84,7 @@
                         type="text"
                         [(ngModel)]="row.description"
                         [ngModelOptions]="{standalone: true}"
-                        placeholder="Description" />
+                        [placeholder]="'operationsTable.description' | translate" />
                     </td>
                     <td>
                       <app-attributes-editor
@@ -99,7 +99,7 @@
                         appearance="secondary-destructive"
                         size="xs"
                         (click)="removeRow(i)">
-                        Remove
+                        {{ 'common.remove' | translate }}
                       </button>
                     </td>
                   </tr>
@@ -117,7 +117,7 @@
             size="m"
             (click)="importManualOperations()"
             [disabled]="isLoading()">
-            Import Entered Operations
+            {{ 'manualImport.importButton' | translate }}
           </button>
         </div>
 
@@ -128,7 +128,7 @@
           </app-import-result-view>
         }
       } @else {
-        <div class="loading-placeholder">Loading budget()...</div>
+        <div class="loading-placeholder">{{ 'budgetDetail.loading' | translate }}</div>
       }
     </div>
   </tui-loader>

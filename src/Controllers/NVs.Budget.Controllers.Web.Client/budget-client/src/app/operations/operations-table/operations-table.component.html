@@ -7,7 +7,7 @@
             type="button"
             class="column-sort"
             (click)="toggleSort('timestamp')">
-            Date & Time
+            {{ 'operationsTable.dateAndTime' | translate }}
             <span class="sort-indicator">{{ getSortIndicator('timestamp') }}</span>
           </button>
         </th>
@@ -16,7 +16,7 @@
             type="button"
             class="column-sort"
             (click)="toggleSort('description')">
-            Description
+            {{ 'operationsTable.description' | translate }}
             <span class="sort-indicator">{{ getSortIndicator('description') }}</span>
           </button>
         </th>
@@ -25,14 +25,14 @@
             type="button"
             class="column-sort"
             (click)="toggleSort('amount')">
-            Amount
+            {{ 'operationsTable.amount' | translate }}
             <span class="sort-indicator">{{ getSortIndicator('amount') }}</span>
           </button>
         </th>
-        <th class="col-tags">Tags</th>
-        <th class="col-attributes">Attributes</th>
+        <th class="col-tags">{{ 'operationsTable.tags' | translate }}</th>
+        <th class="col-attributes">{{ 'operationsTable.attributes' | translate }}</th>
         @if (showActions()) {
-          <th class="col-actions">Actions</th>
+          <th class="col-actions">{{ 'operationsTable.actions' | translate }}</th>
         }
       </tr>
     </thead>
@@ -46,12 +46,12 @@
                 <input 
                   class="edit-input" 
                   [(ngModel)]="editingOperations[operation.id].description"
-                  placeholder="Description"
+                  [placeholder]="'operationsTable.description' | translate"
                 />
                 <input 
                   class="edit-input notes-input"
                   [(ngModel)]="editingOperations[operation.id].notes"
-                  placeholder="Notes"
+                  [placeholder]="'operationsTable.notes' | translate"
                 />
               </div>
             } @else {
@@ -64,7 +64,7 @@
                       [(ngModel)]="noteDrafts[operation.id]"
                       (blur)="onNoteBlur(operation)"
                       (keydown.enter)="onNoteEnter(operation, $event)"
-                      placeholder="Notes"
+                      [placeholder]="'operationsTable.notes' | translate"
                       autofocus
                     />
                     <span class="note-status" [attr.data-status]="noteSaveStatus[operation.id] || 'idle'">
@@ -80,7 +80,7 @@
                 } @else {
                   <div class="notes-inline notes-display" (click)="startNoteEdit(operation)">
                     <span class="notes-text" [class.empty]="!operation.notes">
-                      {{ operation.notes || 'Add note' }}
+                      {{ operation.notes || ('operationsTable.addNote' | translate) }}
                     </span>
                     <button
                       tuiButton
@@ -117,7 +117,7 @@
                 <input 
                   class="edit-input currency-input" 
                   [(ngModel)]="editingOperations[operation.id].currencyCode"
-                  placeholder="USD"
+                  [placeholder]="'operationsTable.currencyPlaceholder' | translate"
                   maxlength="3"
                 />
               </div>
@@ -133,7 +133,7 @@
                     <input 
                       class="edit-input tag-input" 
                       [(ngModel)]="editingOperations[operation.id].tags[i]"
-                      placeholder="tag"
+                      [placeholder]="'operationsTable.tagPlaceholder' | translate"
                     />
                     <button 
                       tuiButton
@@ -151,7 +151,7 @@
                   appearance="flat"
                   size="xs"
                   (click)="addTag(operation.id)">
-                  + Add Tag
+                  {{ 'operationsTable.addTag' | translate }}
                 </button>
               </div>
             } @else {
@@ -210,7 +210,7 @@
                     type="button"
                     appearance="icon"
                     size="xs"
-                    title="Edit operation"
+                    [title]="'operationsTable.editOperation' | translate"
                     [disabled]="isDeleting(operation.id)"
                     (click)="startEdit(operation)">
                     ✏️
@@ -222,7 +222,7 @@
                     size="xs"
                     [class.delete-marked]="isDeleting(operation.id)"
                     [disabled]="isEditing(operation.id)"
-                    [title]="isDeleting(operation.id) ? 'Undo delete' : 'Mark for delete'"
+                    [title]="isDeleting(operation.id) ? ('operationsTable.undoDelete' | translate) : ('operationsTable.markForDelete' | translate)"
                     (click)="toggleDelete(operation)">
                     {{ isDeleting(operation.id) ? '↩' : '🗑️' }}
                   </button>
@@ -238,15 +238,15 @@
               <tui-expand [expanded]="true">
                 <div class="operation-details">
                   <div class="detail-row">
-                    <span class="detail-label">Operation ID:</span>
+                    <span class="detail-label">{{ 'operationsTable.operationId' | translate }}</span>
                     <span class="detail-value"><code>{{ operation.id }}</code></span>
                   </div>
                   <div class="detail-row">
-                    <span class="detail-label">Budget ID:</span>
+                    <span class="detail-label">{{ 'operationsTable.budgetId' | translate }}</span>
                     <span class="detail-value"><code>{{ operation.budgetId }}</code></span>
                   </div>
                   <div class="detail-row">
-                    <span class="detail-label">Version:</span>
+                    <span class="detail-label">{{ 'operationsTable.version' | translate }}</span>
                     <span class="detail-value"><code>{{ operation.version }}</code></span>
                   </div>
                 </div>
@@ -267,16 +267,16 @@
                   [checked]="showChangedOnly"
                   (change)="toggleShowChangedOnly()"
                 />
-                Show changed only
+                {{ 'operationsTable.showChangedOnly' | translate }}
               </label>
               @if (pendingEditsCount > 0) {
                 <span class="edited-count">
-                  {{ pendingEditsCount }} edited
+                  {{ 'operationsTable.editedCount' | translate: {count: pendingEditsCount} }}
                 </span>
               }
               @if (pendingDeletesCount > 0) {
                 <span class="deleted-count">
-                  {{ pendingDeletesCount }} deleted
+                  {{ 'operationsTable.deletedCount' | translate: {count: pendingDeletesCount} }}
                 </span>
               }
               @if (hasPendingEdits) {
@@ -286,7 +286,7 @@
                   appearance="primary"
                   size="s"
                   (click)="saveAllEdits()">
-                  Save all
+                  {{ 'operationsTable.saveAll' | translate }}
                 </button>
               }
               @if (hasPendingDeletes) {
@@ -296,7 +296,7 @@
                   appearance="destructive"
                   size="s"
                   (click)="deleteAllMarked()">
-                  Delete marked
+                  {{ 'operationsTable.deleteMarked' | translate }}
                 </button>
               }
             </div>

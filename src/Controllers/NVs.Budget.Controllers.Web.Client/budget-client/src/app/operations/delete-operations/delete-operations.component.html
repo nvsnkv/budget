@@ -1,17 +1,17 @@
 <div class="delete-container">
   <tui-loader [overlay]="true" [loading]="isLoading()">
     <div class="delete-card">
-      <h2 tuiTitle size="l">Delete Operations</h2>
+      <h2 tuiTitle size="l">{{ 'deleteOps.title' | translate }}</h2>
       
       <div class="danger-warning">
-        <h3>⚠️ Warning: Dangerous Operation</h3>
-        <p>This action will permanently delete all operations matching your criteria. This cannot be undone.</p>
-        <p>Please be careful and verify your criteria before executing the deletion.</p>
+        <h3>{{ 'deleteOps.warningTitle' | translate }}</h3>
+        <p>{{ 'deleteOps.warningText' | translate }}</p>
+        <p>{{ 'deleteOps.warningHint' | translate }}</p>
       </div>
 
       <app-criteria-filter
         [initialCriteria]="'o => true'"
-        [examples]="criteriaExamples"
+        [examples]="criteriaExamples()"
         [showExamplesInitially]="false"
         (criteriaSubmitted)="onCriteriaSubmitted($event)">
       </app-criteria-filter>
@@ -24,24 +24,24 @@
             appearance="flat"
             size="m"
             (click)="resetResult()">
-            Reset Results
+            {{ 'common.resetResults' | translate }}
           </button>
         }
       </div>
 
       @if (deleteResult(); as result) {
         <div class="delete-result">
-          <h3 tuiTitle size="m">Deletion Results</h3>
+          <h3 tuiTitle size="m">{{ 'deleteOps.results' | translate }}</h3>
           <div class="result-stats">
             @if (result.successes.length > 0) {
               <div class="stat-item success">
-                <span class="stat-label">Successes:</span>
+                <span class="stat-label">{{ 'operationResult.successes' | translate }}</span>
                 <span class="stat-value">{{ result.successes.length }}</span>
               </div>
             }
             @if (result.errors.length > 0) {
               <div class="stat-item error">
-                <span class="stat-label">Errors:</span>
+                <span class="stat-label">{{ 'operationResult.errors' | translate }}</span>
                 <span class="stat-value">{{ result.errors.length }}</span>
               </div>
             }

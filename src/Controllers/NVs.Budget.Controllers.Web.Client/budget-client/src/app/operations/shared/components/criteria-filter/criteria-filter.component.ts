@@ -5,6 +5,7 @@ import { TuiTextarea } from '@taiga-ui/kit';
 import { CriteriaExample } from '../../models/example.interface';
 import { ExamplesSectionComponent } from '../examples-section/examples-section.component';
 import { CtrlEnterDirective } from '../../directives/ctrl-enter.directive';
+import { TranslatePipe } from '../../../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-criteria-filter',
@@ -15,7 +16,8 @@ import { CtrlEnterDirective } from '../../directives/ctrl-enter.directive';
     TuiLabel,
     TuiTextarea,
     ExamplesSectionComponent,
-    CtrlEnterDirective
+    CtrlEnterDirective,
+    TranslatePipe
   ],
   templateUrl: './criteria-filter.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
