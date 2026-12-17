@@ -15,7 +15,9 @@ using NVs.Budget.Application.Services.Accounting.Reckon;
 using NVs.Budget.Application.Services.Accounting.Transfers;
 using NVs.Budget.Application.Tests.Fakes;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Domain.Entities.Operations;
+using NVs.Budget.Domain.Errors;
 using NVs.Budget.Domain.ValueObjects;
 using NVs.Budget.Domain.ValueObjects.Criteria;
 using NVs.Budget.Infrastructure.ExchangeRates.Contracts;
@@ -38,6 +40,7 @@ public class ReckonerShould
         _fixture.Customizations.Add(new ReadableExpressionsBuilder());
         _fixture.Inject(LogbookCriteria.Universal);
         _fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        _fixture.Inject<IEnumerable<Expectation>>([]);
         _currentOwner = _fixture.Create<Owner>();
         Mock<IUser> user = new();
         user.Setup(u => u.AsOwner()).Returns(_currentOwner);
@@ -49,6 +52,7 @@ public class ReckonerShould
         _reckoner = new Reckoner(
             _storage.Operations,
             _storage.Transfers,
+            _storage.ForecastSnapshots,
             converter,
             new DuplicatesDetector(DuplicatesDetectorOptions.Default),
             manager);
@@ -165,6 +169,91 @@ public class ReckonerShould
         }
 
     }
+
+    [Fact]
+    public async Task MatchExpectationsAgainstActualOperations()
+    {
+        var budget = _data.OwnedBudgets.First();
+        _storage.Operations.Append([
+            CreateOperation(budget, new DateTime(2026, 1, 10, 12, 0, 0, DateTimeKind.Utc), -100m, "rent"),
+            CreateOperation(budget, new DateTime(2026, 2, 10, 12, 0, 0, DateTimeKind.Utc), -90m, "rent")
+        ]);
+
+        var expectation = new Expectation("Everyone", new[]
+        {
+            new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR)),
+            new ExpectedSpan(new DateTime(2026, 2, 1), new DateTime(2026, 3, 1), new Money(-100m, CurrencyIsoCode.EUR), 5m)
+        });
+
+        var query = new ForecastQuery(
+            new UniversalCriterion("Everyone"),
+            [expectation],
+            [(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1)), (new DateTime(2026, 2, 1), new DateTime(2026, 3, 1))],
+            Conditions: t => t.Description == "rent");
+
+        var result = await _reckoner.GetForecast(query, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        var entry = result.Value.Entries.Should().ContainSingle().Subject;
+        entry.Cells.Should().HaveCount(2);
+
+        var january = entry.Cells[0];
+        january.Expected.Should().Be(new Money(-100m, CurrencyIsoCode.EUR));
+        january.Actual.Should().Be(new Money(-100m, CurrencyIsoCode.EUR));
+        january.Deviation.Should().Be(Money.Zero(Currency.Eur));
+        january.IsMatched.Should().BeTrue();
+
+        var february = entry.Cells[1];
+        february.Expected.Should().Be(new Money(-100m, CurrencyIsoCode.EUR));
+        february.Actual.Should().Be(new Money(-90m, CurrencyIsoCode.EUR));
+        february.Deviation.Should().Be(new Money(10m, CurrencyIsoCode.EUR));
+        february.IsMatched.Should().BeFalse("actual deviates by 10 which is beyond the tolerance of 5");
+    }
+
+    [Fact]
+    public async Task WarnAboutExpectationsTargetingUnknownCriteria()
+    {
+        var query = new ForecastQuery(
+            new UniversalCriterion("Everyone"),
+            [new Expectation("NoSuchCriterion", [new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR))])],
+            [(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1))]);
+
+        var result = await _reckoner.GetForecast(query, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Entries.Should().BeEmpty();
+        result.Reasons.Should().ContainSingle().Which.Should().BeOfType<CriterionNotFoundWarning>();
+    }
+
+    [Fact]
+    public async Task ListAndLoadSnapshotsForOwnedBudgetsOnly()
+    {
+        var budget = _data.OwnedBudgets.First();
+        var foreignBudget = new TrackedBudget(Guid.NewGuid(), "foreign", _data.OwnedBudgets.First().Owners.Except([_currentOwner]), [], [], [LogbookCriteria.Universal]);
+        var snapshot = (await _storage.ForecastSnapshots.Register(new ForecastSnapshot(
+            Guid.NewGuid(), budget.Id, "test snapshot", DateTime.UtcNow, "Everyone", Currency.Get(CurrencyIsoCode.EUR),
+            new DateTime(2026, 1, 1), new DateTime(2026, 3, 1),
+            [new SnapshotCell("Everyone", new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR), Money.Zero(Currency.Eur), null, true)]), CancellationToken.None)).Value;
+        var foreignSnapshot = (await _storage.ForecastSnapshots.Register(new ForecastSnapshot(
+            Guid.NewGuid(), foreignBudget.Id, "foreign snapshot", DateTime.UtcNow, "Everyone", null,
+            new DateTime(2026, 1, 1), new DateTime(2026, 3, 1), []), CancellationToken.None)).Value;
+
+        var listed = await _reckoner.GetSnapshots(budget.Id, CancellationToken.None);
+        listed.Should().ContainSingle().Which.Id.Should().Be(snapshot.Id);
+
+        var loaded = await _reckoner.GetSnapshot(snapshot.Id, CancellationToken.None);
+        loaded.IsSuccess.Should().BeTrue();
+        loaded.Value.Should().BeEquivalentTo(snapshot, o => o.ComparingByMembers<ForecastSnapshot>());
+
+        var foreign = await _reckoner.GetSnapshot(foreignSnapshot.Id, CancellationToken.None);
+        foreign.IsFailed.Should().BeTrue("snapshots of budgets owned by others must not be accessible");
+
+        var foreignListing = await _reckoner.GetSnapshots(foreignBudget.Id, CancellationToken.None);
+        foreignListing.Should().BeEmpty("budgets owned by others must not expose their snapshots");
+    }
+
+    private static TrackedOperation CreateOperation(TrackedBudget budget, DateTime timestamp, decimal amount, string description) =>
+        new(Guid.NewGuid(), timestamp, new Money(amount, CurrencyIsoCode.EUR), description, string.Empty, budget, [], null);
 
     private bool CheckIfTheSameTransactions(Operation left, Operation right)
     {

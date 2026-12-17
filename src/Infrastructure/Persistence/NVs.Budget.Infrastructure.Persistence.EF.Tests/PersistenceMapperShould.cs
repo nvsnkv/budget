@@ -5,6 +5,7 @@ using NMoneys;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Domain.Entities.Operations;
 using NVs.Budget.Domain.ValueObjects;
 using NVs.Budget.Domain.ValueObjects.Criteria;
@@ -90,6 +91,7 @@ public class PersistenceMapperShould
 
     private static void SetupLogbookCriteria(Fixture fixture)
     {
+        fixture.Inject<IEnumerable<Expectation>>([]);
         fixture.Inject((IEnumerable<LogbookCriteria>)
         [
             new LogbookCriteria(

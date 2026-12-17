@@ -12,6 +12,8 @@ using NVs.Budget.Application.Services.Accounting.Results.Errors;
 using NVs.Budget.Application.Services.Accounting.Results.Successes;
 using NVs.Budget.Application.Services.Accounting.Tags;
 using NVs.Budget.Application.Services.Accounting.Transfers;
+using NVs.Budget.Domain.Entities.Forecasting;
+using NVs.Budget.Domain.Errors;
 using NVs.Budget.Domain.Extensions;
 using NVs.Budget.Infrastructure.Persistence.Contracts.Accounting;
 
@@ -23,6 +25,7 @@ namespace NVs.Budget.Application.Services.Accounting;
 internal class Accountant(
     IStreamingOperationRepository streamingOperationRepository,
     ITransfersRepository transfersRepository,
+    IForecastSnapshotsRepository snapshotsRepository,
     IBudgetManager manager,
     DuplicatesDetector detector) :ReckonerBase(manager), IAccountant
 {
@@ -284,5 +287,81 @@ internal class Accountant(
         }
 
         return new Result().WithSuccesses(successes).WithErrors(errors);
+    }
+
+    public async Task<Result> SetExpectations(TrackedBudget budget, IEnumerable<Expectation> expectations, CancellationToken ct)
+    {
+        var errors = new List<IError>();
+        var validated = new List<Expectation>();
+        foreach (var expectation in expectations)
+        {
+            var result = Validate(expectation);
+            if (result.IsFailed)
+            {
+                errors.AddRange(result.Errors);
+            }
+            else
+            {
+                validated.Add(result.Value);
+            }
+        }
+
+        if (errors.Count > 0)
+        {
+            return Result.Fail(errors);
+        }
+
+        var owned = await Manager.GetOwnedBudgets(ct);
+        var found = owned.FirstOrDefault(b => b.Id == budget.Id);
+        if (found is null)
+        {
+            return Result.Fail(new BudgetDoesNotExistError(budget.Id));
+        }
+
+        found.SetExpectations(validated);
+        return await Manager.Update(found, ct);
+    }
+
+    // Defensive re-validation: expectations reaching this method normally come from the same domain
+    // factories and are valid by construction, but objects restored by deserialization may bypass
+    // the constructors - every failure (including corrupted instances) is reported as a typed error.
+    private static Result<Expectation> Validate(Expectation? expectation)
+    {
+        try
+        {
+            return Expectation.Create(expectation!.TargetCriterion, expectation.Spans, expectation.Note);
+        }
+        catch (Exception e) when (e is ArgumentException or NullReferenceException)
+        {
+            return Result.Fail(new InvalidExpectationError(new ArgumentException(e.Message, nameof(expectation))));
+        }
+    }
+
+    public async Task<Result<ForecastSnapshot>> SaveSnapshot(ForecastSnapshot snapshot, CancellationToken ct)
+    {
+        var budgets = await Manager.GetOwnedBudgets(ct);
+        if (budgets.All(b => b.Id != snapshot.BudgetId))
+        {
+            return Result.Fail<ForecastSnapshot>(new BudgetDoesNotExistError(snapshot.BudgetId));
+        }
+
+        var registered = await snapshotsRepository.Register(snapshot, ct);
+        return registered.IsSuccess
+            ? Result.Ok<ForecastSnapshot>(registered.Value)
+            : Result.Fail<ForecastSnapshot>(registered.Errors);
+    }
+
+    public async Task<Result> RemoveSnapshot(ForecastSnapshot snapshot, CancellationToken ct)
+    {
+        var budgets = await Manager.GetOwnedBudgets(ct);
+        if (budgets.All(b => b.Id != snapshot.BudgetId))
+        {
+            return Result.Fail(new BudgetDoesNotExistError(snapshot.BudgetId));
+        }
+
+        var tracked = snapshot as TrackedForecastSnapshot ?? new TrackedForecastSnapshot(
+            snapshot.Id, snapshot.BudgetId, snapshot.Name, snapshot.CreatedAt, snapshot.LogbookCriteriaName,
+            snapshot.OutputCurrency, snapshot.From, snapshot.Till, snapshot.Cells);
+        return await snapshotsRepository.Remove(tracked, ct);
     }
 }

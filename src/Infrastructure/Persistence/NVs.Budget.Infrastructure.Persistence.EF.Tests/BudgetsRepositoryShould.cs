@@ -1,8 +1,10 @@
 using AutoFixture;
 using FluentAssertions;
 using FluentResults.Extensions.FluentAssertions;
+using NMoneys;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Domain.Entities.Operations;
 using NVs.Budget.Domain.ValueObjects;
 using NVs.Budget.Domain.ValueObjects.Criteria;
@@ -132,6 +134,62 @@ public class BudgetsRepositoryShould(DbContextManager manager): IClassFixture<Db
 
         var red = (await _repo.Get(a => a.Id == id, CancellationToken.None)).Single();
         red.LogbookCriteria.Should().BeEquivalentTo(criteria);
+    }
+
+    [Fact]
+    public async Task UpdateExpectationsForBudget()
+    {
+        var rent = new Expectation(
+            "Rent",
+            new[]
+            {
+                new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR)),
+                new ExpectedSpan(new DateTime(2026, 2, 1), new DateTime(2026, 3, 1), new Money(-100m, CurrencyIsoCode.EUR), 10m)
+            },
+            "monthly rent");
+        var food = new Expectation("Food", new[] { new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 3, 1), new Money(-250m, CurrencyIsoCode.EUR)) });
+
+        var id = manager.TestData.Budgets.First().Id;
+        var target = (await _repo.Get(b => b.Id == id, CancellationToken.None)).Single();
+        var updated = new TrackedBudget(target.Id, target.Name, target.Owners, target.TaggingCriteria, target.TransferCriteria, target.LogbookCriteria, [rent, food])
+        {
+            Version = target.Version
+        };
+
+        var result = await _repo.Update(updated, CancellationToken.None);
+        result.Should().BeSuccess();
+
+        var red = (await _repo.Get(a => a.Id == id, CancellationToken.None)).Single();
+        red.Expectations.Should().BeEquivalentTo([rent, food], o => o.ComparingByMembers<Expectation>());
+        red.Expectations.Should().OnlyContain(e => e.Note == "monthly rent" || e.TargetCriterion == "Food");
+    }
+
+    [Fact]
+    public async Task ReplaceExpectationsOnUpdate()
+    {
+        var initial = new Expectation("Rent", [new ExpectedSpan(new DateTime(2026, 1, 1), new DateTime(2026, 2, 1), new Money(-100m, CurrencyIsoCode.EUR))]);
+        var replacement = new Expectation("Rent", [new ExpectedSpan(new DateTime(2026, 3, 1), new DateTime(2026, 4, 1), new Money(-120m, CurrencyIsoCode.EUR), 15m)]);
+
+        var id = manager.TestData.Budgets.First().Id;
+        var target = (await _repo.Get(b => b.Id == id, CancellationToken.None)).Single();
+        var updated = new TrackedBudget(target.Id, target.Name, target.Owners, target.TaggingCriteria, target.TransferCriteria, target.LogbookCriteria, [initial])
+        {
+            Version = target.Version
+        };
+
+        (await _repo.Update(updated, CancellationToken.None)).Should().BeSuccess();
+
+        var stored = (await _repo.Get(a => a.Id == id, CancellationToken.None)).Single();
+        stored.Version.Should().NotBe(target.Version);
+
+        var secondUpdate = new TrackedBudget(stored.Id, stored.Name, stored.Owners, stored.TaggingCriteria, stored.TransferCriteria, stored.LogbookCriteria, [replacement])
+        {
+            Version = stored.Version
+        };
+        (await _repo.Update(secondUpdate, CancellationToken.None)).Should().BeSuccess();
+
+        var red = (await _repo.Get(a => a.Id == id, CancellationToken.None)).Single();
+        red.Expectations.Should().BeEquivalentTo([replacement], o => o.ComparingByMembers<Expectation>());
     }
 
     [Fact]

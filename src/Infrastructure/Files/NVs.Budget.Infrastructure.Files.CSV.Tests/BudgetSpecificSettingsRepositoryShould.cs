@@ -4,6 +4,7 @@ using FluentAssertions;
 using FluentResults.Extensions.FluentAssertions;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Infrastructure.Files.CSV.Contracts;
 using NVs.Budget.Infrastructure.Files.CSV.Persistence.Settings;
 using NVs.Budget.Utilities.Testing;
@@ -22,6 +23,7 @@ public class BudgetSpecificSettingsRepositoryShould : IClassFixture<DbContextMan
         _fixture = new Fixture() { Customizations = { new ReadableExpressionsBuilder() } };
         _fixture.Inject(LogbookCriteria.Universal);
         _fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        _fixture.Inject<IEnumerable<Expectation>>([]);
     }
 
     [Fact]
