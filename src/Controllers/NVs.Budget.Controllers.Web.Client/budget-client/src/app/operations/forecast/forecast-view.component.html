@@ -1,0 +1,352 @@
+<div class="forecast-container">
+  <tui-loader [overlay]="true" [loading]="isLoading()">
+    <div class="forecast-card">
+      <div class="header">
+        <h2 tuiTitle size="l">{{ 'forecastView.title' | translate }}</h2>
+      </div>
+
+      <div class="filters-section">
+        <div class="filters-header">
+          <h3 tuiTitle size="m">{{ 'transfersList.filters' | translate }}</h3>
+          <button
+            tuiButton
+            type="button"
+            appearance="secondary"
+            size="s"
+            (click)="showFilters = !showFilters">
+            {{ (showFilters ? 'forecastView.hideFilters' : 'forecastView.showFilters') | translate }}
+          </button>
+        </div>
+
+        @if (showFilters) {
+          <div class="additional-parameters">
+            <div class="date-range-section">
+              <div class="section-header">
+                <h4 tuiTitle size="s">{{ 'forecastView.dateRange' | translate }}</h4>
+                <label class="mode-toggle" tuiLabel>
+                  <input
+                    tuiCheckbox
+                    type="checkbox"
+                    [(ngModel)]="useDatePresets"
+                  />
+                  {{ 'forecastView.usePresets' | translate }}
+                </label>
+              </div>
+
+              @if (!useDatePresets) {
+                <div class="date-inputs">
+                  <div class="date-field">
+                    <tui-textfield>
+                      <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
+                      <input
+                        tuiInput
+                        type="date"
+                        [(ngModel)]="fromDate"
+                      />
+                    </tui-textfield>
+                  </div>
+
+                  <div class="date-field">
+                    <tui-textfield>
+                      <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
+                      <input
+                        tuiInput
+                        type="date"
+                        [(ngModel)]="tillDate"
+                      />
+                    </tui-textfield>
+                  </div>
+                </div>
+              } @else {
+                <div class="preset-buttons">
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedDatePreset === 'lastYear' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setDateRange('lastYear')">
+                    {{ 'forecastView.lastYear' | translate }}
+                  </button>
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedDatePreset === 'currentYear' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setDateRange('currentYear')">
+                    {{ 'forecastView.thisYear' | translate }}
+                  </button>
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedDatePreset === 'lastMonth' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setDateRange('lastMonth')">
+                    {{ 'forecastView.lastMonth' | translate }}
+                  </button>
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedDatePreset === 'currentMonth' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setDateRange('currentMonth')">
+                    {{ 'forecastView.thisMonth' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="cron-section">
+              <div class="section-header">
+                <h4 tuiTitle size="s">{{ 'forecastView.cronExpression' | translate }}</h4>
+                <label class="mode-toggle" tuiLabel>
+                  <input
+                    tuiCheckbox
+                    type="checkbox"
+                    [(ngModel)]="useCronPresets"
+                  />
+                  {{ 'forecastView.usePresets' | translate }}
+                </label>
+              </div>
+
+              @if (!useCronPresets) {
+                <div class="cron-field">
+                  <tui-textfield>
+                    <label tuiLabel>{{ 'forecastView.cronExpressionLabel' | translate }}</label>
+                    <input
+                      tuiInput
+                      type="text"
+                      [(ngModel)]="cronExpression"
+                      [placeholder]="'forecastView.cronPlaceholder' | translate"
+                    />
+                  </tui-textfield>
+                  <app-examples-section
+                    [examples]="cronExamples()"
+                    [expanded]="false"
+                    [title]="'examples.commonTitle' | translate">
+                  </app-examples-section>
+                </div>
+              } @else {
+                <div class="preset-buttons">
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedCronPreset === 'monthly' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setCronPreset('monthly')">
+                    {{ 'forecastView.monthly' | translate }}
+                  </button>
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedCronPreset === 'yearly' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setCronPreset('yearly')">
+                    {{ 'forecastView.yearly' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="selectors-row">
+            @if (availableLogbookCriteria().length > 0) {
+              <div class="currency-section">
+                <tui-textfield tuiChevron class="currency-selector">
+                  <input
+                    tuiSelect
+                    [placeholder]="'forecastView.criteriaPlaceholder' | translate"
+                    tuiTextfieldSize="s"
+                    [(ngModel)]="selectedLogbookCriteria"
+                  />
+                  <tui-data-list-wrapper
+                    *tuiDropdown
+                    new
+                    [items]="availableLogbookCriteria()"
+                  />
+                </tui-textfield>
+              </div>
+            }
+            <div class="currency-section">
+              <tui-textfield tuiChevron class="currency-selector">
+                <input
+                  tuiSelect
+                  [placeholder]="'operationsList.outputCurrency' | translate"
+                  tuiTextfieldSize="s"
+                  [(ngModel)]="outputCurrency"
+                />
+                <tui-data-list-wrapper
+                  *tuiDropdown
+                  new
+                  [items]="items"
+                />
+              </tui-textfield>
+            </div>
+            <button
+              tuiButton
+              type="button"
+              appearance="primary"
+              size="m"
+              (click)="applyFilters()">
+              {{ 'criteriaFilter.apply' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+
+      @if (forecast(); as forecast) {
+        <div class="forecast-section">
+          <div class="header">
+            <h3 tuiTitle size="m">{{ 'forecastView.statistics' | translate }}</h3>
+            <div class="header-actions">
+              <label class="mode-toggle" tuiLabel>
+                <input
+                  tuiCheckbox
+                  type="checkbox"
+                  [(ngModel)]="highlightMismatch"
+                />
+                {{ 'forecastView.highlightMismatch' | translate }}
+              </label>
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="m"
+                (click)="toggleExpandAll()">
+                {{ (isAllExpanded ? 'forecastView.collapseAll' : 'forecastView.expandAll') | translate }}
+              </button>
+            </div>
+          </div>
+
+          @if (rows().length > 0 && ranges().length > 0) {
+            <div class="forecast-table-container" data-testid="forecast-table">
+              <table class="forecast-table">
+                <thead>
+                  <tr>
+                    <th class="criteria-column">{{ 'forecastView.category' | translate }}</th>
+                    @for (range of ranges(); track range.name) {
+                      <th class="range-column" [title]="(range.from | dateFormat) + ' - ' + (range.till | dateFormat)">
+                        {{ range.name }}
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of rows(); track row.path) {
+                    @if (isRowVisible(row)) {
+                      <tr class="criteria-row" [attr.data-level]="row.level">
+                        <td class="criteria-cell" [style.padding-left.rem]="row.level * 2">
+                          <div class="criteria-info">
+                            @if (row.hasChildren) {
+                              <span class="expand-icon" (click)="toggleRow(row.path)">
+                                {{ isRowExpanded(row.path) ? '▼' : '▶' }}
+                              </span>
+                            } @else {
+                              <span class="expand-icon placeholder"></span>
+                            }
+                            <span class="criteria-name">{{ row.description }}</span>
+                            @if (row.note) {
+                              <span
+                                class="criteria-help-icon"
+                                [title]="row.note"
+                                role="img"
+                                tabindex="0"
+                                [attr.aria-label]="'forecastView.descriptionAria' | translate: { note: row.note }"
+                                data-testid="criteria-help-icon">?</span>
+                            }
+                          </div>
+                        </td>
+                        @for (range of ranges(); track range.name; let rangeIndex = $index) {
+                          @if (getCell(row, rangeIndex); as cell) {
+                            <td class="data-cell"
+                                [class.mismatch]="isMismatched(cell)"
+                                [class.matched]="isMatched(cell)"
+                                [title]="cellTooltip(cell)"
+                                data-testid="forecast-cell">
+                              <div class="data-cell-content">
+                                @if (cell.expected; as expected) {
+                                  <div class="expected-value">{{ expected.value | currencyFormat }}</div>
+                                }
+                                @if (cell.actual.value !== 0) {
+                                  <div class="sum-value"
+                                       [class.positive]="cell.actual.value > 0"
+                                       [class.negative]="cell.actual.value < 0">
+                                    {{ cell.actual.value | currencyFormat }}
+                                  </div>
+                                } @else {
+                                  <div class="empty-cell">-</div>
+                                }
+                              </div>
+                            </td>
+                          } @else {
+                            <td class="data-cell">
+                              <div class="data-cell-content"><div class="empty-cell">-</div></div>
+                            </td>
+                          }
+                        }
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty-state">
+              <p>{{ 'forecastView.noData' | translate }}</p>
+            </div>
+          }
+
+          @if (forecast.warnings.length > 0) {
+            <div class="forecast-warnings" data-testid="forecast-warnings">
+              <h4 tuiTitle size="s">{{ 'forecastView.warnings' | translate: { count: forecast.warnings.length } }}</h4>
+              <div class="warning-list">
+                @for (warning of forecast.warnings; track $index) {
+                  <div class="warning-item">
+                    <div class="warning-message">
+                      <strong>{{ warning.message || ('common.unknownError' | translate) }}</strong>
+                    </div>
+
+                    @if (hasMetadata(warning)) {
+                      <div class="warning-metadata">
+                        <div class="metadata-label">{{ 'forecastView.metadata' | translate }}:</div>
+                        <div class="metadata-content">
+                          @for (key of getMetadataKeys(warning.metadata!); track key) {
+                            <div class="metadata-item">
+                              <span class="metadata-key">{{ key }}:</span>
+                              <span class="metadata-value">{{ formatMetadataValue(warning.metadata![key]) }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+
+                    @if (hasNestedReasons(warning)) {
+                      <div class="nested-reasons">
+                        <div class="nested-label">{{ 'forecastView.nestedReasons' | translate }}:</div>
+                        <div class="nested-content">
+                          @for (reason of warning.reasons; track $index) {
+                            <div class="nested-reason">
+                              {{ reason.message || ('forecastView.noMessage' | translate) }}
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <app-forecast-expectations-editor
+        [budgetId]="budgetId"
+        [criteriaOptions]="availableLogbookCriteria()"
+        [defaultCurrency]="outputCurrency" />
+
+      <app-forecast-snapshots
+        [budgetId]="budgetId"
+        [filters]="currentFilters" />
+    </div>
+  </tui-loader>
+</div>
