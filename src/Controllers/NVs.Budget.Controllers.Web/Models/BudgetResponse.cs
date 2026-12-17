@@ -9,7 +9,8 @@ public record BudgetResponse(
     IReadOnlyCollection<Owner> Owners,
     IReadOnlyCollection<TaggingCriterionResponse> TaggingCriteria,
     IReadOnlyCollection<TransferCriterionResponse> TransferCriteria,
-    IReadOnlyCollection<LogbookCriteriaResponse> LogbookCriteria
+    IReadOnlyCollection<LogbookCriteriaResponse> LogbookCriteria,
+    IReadOnlyCollection<ExpectationModel> Expectations
 );
 
 public class TaggingCriterionResponse
