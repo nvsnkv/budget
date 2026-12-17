@@ -306,3 +306,42 @@ Operations can be deleted individually:
 **Note**: Deleted operations are permanently removed and cannot be recovered. Consider exporting your data before bulk deletions.
 
 ### Logbook
+
+### Forecasting
+
+Forecasting lets you declare expected amounts for your logbook categories and compare them with what actually happened, highlighting mismatches.
+
+#### Expectations
+
+An **expectation** targets a logbook criterion (matched by its description/name) and holds a list of **spans**. Each span is a concrete date range with:
+
+- **Expected amount**: the value you expect for that specific range (e.g. rent −50 000 for a particular month)
+- **Tolerance**: optional absolute deviation (defaults to 0 = exact match). A span matches when `|actual − expected| ≤ tolerance`
+
+Cron expressions are only a convenience for entering spans: the forecast screen and the expectations editor accept a cron expression (with presets), which is expanded into date ranges (the same way the logbook splits ranges). Nothing cron-related is stored — spans are always plain date ranges, so they align 1:1 with the logbook columns when you use the same cadence.
+
+A cell (criterion row × range column) is **matched** when every expectation span overlapping the range satisfies its tolerance; otherwise the UI highlights it as a mismatch (expected vs actual with the deviation).
+
+Expectations are budget configuration: they are stored with the budget (like logbook criteria), replaced as a whole on save, and guarded by the budget version for optimistic concurrency.
+
+#### Snapshots
+
+A **snapshot** freezes the current forecast (expected/actual/deviation per cell) under a name. Snapshots let you compare a previous state with the current one: the comparison recomputes today's forecast over the snapshot's stored ranges and reports, per cell, previous vs current expected/actual values and the actual drift. Snapshots can be listed, viewed, and deleted (with version-based concurrency).
+
+#### API
+
+All endpoints live under `api/v0.1/budget/{budgetId}/forecast`:
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/ranges` | Expand a cron expression into named date ranges |
+| GET | `/expectations` | List budget expectations |
+| PUT | `/expectations` | Replace all expectations (budget version required) |
+| GET | `/` | Compute forecast: criteria tree × ranges with expected/actual cells |
+| POST | `/snapshots` | Save the current forecast as a named snapshot |
+| GET | `/snapshots` | List snapshots |
+| GET | `/snapshots/{id}` | Snapshot details (frozen cells) |
+| DELETE | `/snapshots/{id}` | Delete a snapshot (version required) |
+| GET | `/snapshots/{id}/comparison` | Compare the snapshot with the current state |
+
+The forecasting database objects (expectations storage and the snapshots table) are delivered by an EF migration and applied by the usual `GET /admin/patch-db` call.

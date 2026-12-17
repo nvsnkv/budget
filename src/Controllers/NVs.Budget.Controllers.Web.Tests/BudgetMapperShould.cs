@@ -21,7 +21,7 @@ public class BudgetMapperShould
             typeof(TrackedOperation),
             typeof(Operation)
         );
-        _mapper = new BudgetMapper(_parser);
+        _mapper = new BudgetMapper(_parser, new ForecastMapper(new MoneyMapper()));
     }
 
     [Fact]

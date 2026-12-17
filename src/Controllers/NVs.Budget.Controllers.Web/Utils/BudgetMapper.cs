@@ -7,7 +7,7 @@ using NVs.Budget.Utilities.Expressions;
 
 namespace NVs.Budget.Controllers.Web.Utils;
 
-public class BudgetMapper(ReadableExpressionsParser parser)
+public class BudgetMapper(ReadableExpressionsParser parser, ForecastMapper forecastMapper)
 {
     private static string? NullIfWhiteSpace(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value;
@@ -21,7 +21,8 @@ public class BudgetMapper(ReadableExpressionsParser parser)
             budget.Owners,
             budget.TaggingCriteria.Select(ToResponse).ToList(),
             budget.TransferCriteria.Select(ToResponse).ToList(),
-            budget.LogbookCriteria.Select(ToResponse).ToList()
+            budget.LogbookCriteria.Select(ToResponse).ToList(),
+            budget.Expectations.Select(e => forecastMapper.ToResponse(e)).ToList()
         );
     }
 
