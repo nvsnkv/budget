@@ -11,7 +11,8 @@
         appearance="primary"
         size="m"
         [disabled]="isLoading()"
-        (click)="startAdd()">
+        (click)="startAdd()"
+        data-testid="expectation-add">
         {{ 'forecastExpectations.add' | translate }}
       </button>
     }
@@ -40,7 +41,8 @@
                 appearance="secondary"
                 size="s"
                 [disabled]="editorActive() || saving()"
-                (click)="startEdit(i)">
+                (click)="startEdit(i)"
+                data-testid="expectation-edit">
                 {{ 'common.edit' | translate }}
               </button>
               <button
@@ -102,14 +104,14 @@
             <div class="date-field">
               <tui-textfield>
                 <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
-                <input tuiInput type="date" formControlName="windowFrom" />
+                <input tuiInput type="date" formControlName="windowFrom" data-testid="span-window-from" />
               </tui-textfield>
             </div>
 
             <div class="date-field">
               <tui-textfield>
                 <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
-                <input tuiInput type="date" formControlName="windowTill" />
+                <input tuiInput type="date" formControlName="windowTill" data-testid="span-window-till" />
               </tui-textfield>
             </div>
 
@@ -170,7 +172,8 @@
             appearance="secondary"
             size="s"
             [disabled]="!canGenerateSpans || generating()"
-            (click)="generateSpans()">
+            (click)="generateSpans()"
+            data-testid="expectation-generate">
             {{ 'forecastExpectations.generateSpans' | translate }}
           </button>
         </div>
@@ -187,11 +190,13 @@
               <span class="span-tolerance-header">{{ 'forecastExpectations.tolerance' | translate }}</span>
             </div>
 
-            @for (span of spansArray.controls; track $index; let i = $index) {
+            @for (span of spansArray.controls; track span; let i = $index) {
               <div class="span-row" [formGroupName]="i">
                 <span class="span-range">{{ spanRangeLabel(i) }}</span>
+                <!-- Plain inputs on purpose: Taiga's tuiInput directive must live inside a
+                     <tui-textfield> host (it injects it), which does not fit this compact grid. -->
                 <input
-                  tuiInput
+                  class="span-input"
                   type="number"
                   step="any"
                   lang="en"
@@ -199,7 +204,7 @@
                   data-testid="span-amount"
                   (input)="onSpanInput(i)" />
                 <input
-                  tuiInput
+                  class="span-input"
                   type="number"
                   step="any"
                   min="0"
@@ -221,7 +226,8 @@
             appearance="primary"
             size="m"
             [disabled]="form.invalid || saving() || generating()"
-            (click)="save()">
+            (click)="save()"
+            data-testid="expectation-save">
             {{ 'common.save' | translate }}
           </button>
           <button
