@@ -3,6 +3,7 @@ using NMoneys;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Domain.Entities.Operations;
 using NVs.Budget.Domain.ValueObjects;
 using NVs.Budget.Utilities.Expressions;
@@ -20,7 +21,8 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         { typeof(TrackedBudget), typeof(StoredBudget) },
         { typeof(TrackedOperation), typeof(StoredOperation) },
         { typeof(ExchangeRate), typeof(StoredRate) },
-        { typeof(TrackedTransfer), typeof(StoredTransfer) }
+        { typeof(TrackedTransfer), typeof(StoredTransfer) },
+        { typeof(TrackedForecastSnapshot), typeof(StoredForecastSnapshot) }
     };
 
     public StoredMoney ToStored(Money money) => new(money.Amount, money.CurrencyCode);
@@ -80,6 +82,12 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
             stored.LogbookCriteria.Add(ToStored(criterion));
         }
 
+        stored.Expectations.Clear();
+        foreach (var expectation in budget.Expectations)
+        {
+            stored.Expectations.Add(ToStored(expectation));
+        }
+
         return stored;
     }
 
@@ -89,7 +97,8 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         stored.Owners.Select(ToOwner),
         stored.TaggingCriteria.Select(ToTaggingCriterion),
         stored.TransferCriteria.Select(ToTransferCriterion),
-        stored.LogbookCriteria.Select(ToLogbookCriteria)
+        stored.LogbookCriteria.Select(ToLogbookCriteria),
+        stored.Expectations.Select(ToExpectation)
     )
     {
         Version = stored.Version
@@ -199,6 +208,89 @@ internal sealed class PersistenceMapper(ReadableExpressionsParser parser)
         stored.Precondition is null ? null : parser.ParseUnaryPredicate<Operation>(stored.Precondition).Value,
         stored.Note
     );
+
+    public StoredExpectation ToStored(Expectation expectation) => new()
+    {
+        TargetCriterion = expectation.TargetCriterion,
+        Note = expectation.Note,
+        Spans = expectation.Spans.Select(ToStored).ToList()
+    };
+
+    public StoredExpectedSpan ToStored(ExpectedSpan span) => new()
+    {
+        From = span.From,
+        Till = span.Till,
+        Amount = span.Amount.Amount,
+        CurrencyCode = span.Amount.CurrencyCode.ToString(),
+        Tolerance = span.Tolerance
+    };
+
+    public Expectation ToExpectation(StoredExpectation stored) => new(
+        stored.TargetCriterion,
+        stored.Spans.Select(ToExpectedSpan),
+        stored.Note
+    );
+
+    public ExpectedSpan ToExpectedSpan(StoredExpectedSpan stored) => new(
+        stored.From,
+        stored.Till,
+        new Money(stored.Amount, Currency.Get(stored.CurrencyCode)),
+        stored.Tolerance
+    );
+
+    public StoredForecastSnapshot ToStored(ForecastSnapshot snapshot) => new(snapshot.Id, snapshot.BudgetId, snapshot.Name)
+    {
+        CreatedAt = snapshot.CreatedAt,
+        LogbookCriteriaName = snapshot.LogbookCriteriaName,
+        OutputCurrency = snapshot.OutputCurrency?.IsoCode.ToString(),
+        From = snapshot.From,
+        Till = snapshot.Till,
+        Cells = snapshot.Cells.Select(ToStored).ToList()
+    };
+
+    public StoredSnapshotCell ToStored(SnapshotCell cell) => new()
+    {
+        TargetCriterion = cell.TargetCriterion,
+        From = cell.From,
+        Till = cell.Till,
+        ExpectedAmount = cell.Expected?.Amount,
+        ExpectedCurrencyCode = cell.Expected?.CurrencyCode.ToString(),
+        ActualAmount = cell.Actual.Amount,
+        ActualCurrencyCode = cell.Actual.CurrencyCode.ToString(),
+        DeviationAmount = cell.Deviation?.Amount,
+        DeviationCurrencyCode = cell.Deviation?.CurrencyCode.ToString(),
+        IsMatched = cell.IsMatched
+    };
+
+    public TrackedForecastSnapshot ToTrackedForecastSnapshot(StoredForecastSnapshot stored) => new(
+        stored.Id,
+        stored.BudgetId,
+        stored.Name,
+        SpecifyUtc(stored.CreatedAt),
+        stored.LogbookCriteriaName,
+        stored.OutputCurrency is null ? null : Currency.Get(stored.OutputCurrency),
+        SpecifyUtc(stored.From),
+        SpecifyUtc(stored.Till),
+        stored.Cells.Select(ToSnapshotCell)
+    )
+    {
+        Version = stored.Version
+    };
+
+    public SnapshotCell ToSnapshotCell(StoredSnapshotCell stored) => new(
+        stored.TargetCriterion,
+        SpecifyUtc(stored.From),
+        SpecifyUtc(stored.Till),
+        ToNullableMoney(stored.ExpectedAmount, stored.ExpectedCurrencyCode),
+        new Money(stored.ActualAmount, Currency.Get(stored.ActualCurrencyCode)),
+        ToNullableMoney(stored.DeviationAmount, stored.DeviationCurrencyCode),
+        stored.IsMatched
+    );
+
+    private static Money? ToNullableMoney(decimal? amount, string? currencyCode) =>
+        amount.HasValue && currencyCode is not null
+            ? new Money(amount.Value, Currency.Get(currencyCode))
+            : null;
 
     public StoredTransfer ToStored(TrackedTransfer transfer)
     {

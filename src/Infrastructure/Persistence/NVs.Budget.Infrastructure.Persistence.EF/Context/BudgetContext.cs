@@ -22,6 +22,8 @@ internal class BudgetContext(DbContextOptions<BudgetContext> options) : DbContex
 
     public DbSet<StoredTransfer> Transfers { get; init; } = null!;
 
+    public DbSet<StoredForecastSnapshot> ForecastSnapshots { get; init; } = null!;
+
     [Obsolete]
     public DbSet<StoredCsvFileReadingOption> CsvFileReadingOptions { get; set; } = null!;
 
@@ -64,9 +66,37 @@ internal class BudgetContext(DbContextOptions<BudgetContext> options) : DbContex
                 value => JsonSerializer.Serialize(value, JsonOptions),
                 value => JsonSerializer.Deserialize<List<StoredLogbookCriteria>>(value, JsonOptions) ?? new List<StoredLogbookCriteria>())
             .Metadata.SetValueComparer(logbookCriteriaComparer);
+        var expectationsComparer = new ValueComparer<IList<StoredExpectation>>(
+            (left, right) => JsonSerializer.Serialize(left ?? new List<StoredExpectation>(), JsonOptions) == JsonSerializer.Serialize(right ?? new List<StoredExpectation>(), JsonOptions),
+            value => JsonSerializer.Serialize(value ?? new List<StoredExpectation>(), JsonOptions).GetHashCode(),
+            value => JsonSerializer.Deserialize<List<StoredExpectation>>(JsonSerializer.Serialize(value ?? new List<StoredExpectation>(), JsonOptions), JsonOptions) ?? new List<StoredExpectation>()
+        );
+        bBuilder.Property(b => b.Expectations)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, JsonOptions),
+                value => JsonSerializer.Deserialize<List<StoredExpectation>>(value, JsonOptions) ?? new List<StoredExpectation>())
+            .Metadata.SetValueComparer(expectationsComparer);
 
         var tBuilder = modelBuilder.Entity<StoredTransfer>();
         tBuilder.OwnsOne(t => t.Fee);
+
+        var fBuilder = modelBuilder.Entity<StoredForecastSnapshot>();
+        fBuilder.HasOne(s => s.Budget)
+            .WithMany()
+            .HasForeignKey(s => s.BudgetId)
+            .OnDelete(DeleteBehavior.Cascade);
+        var snapshotCellsComparer = new ValueComparer<IList<StoredSnapshotCell>>(
+            (left, right) => JsonSerializer.Serialize(left ?? new List<StoredSnapshotCell>(), JsonOptions) == JsonSerializer.Serialize(right ?? new List<StoredSnapshotCell>(), JsonOptions),
+            value => JsonSerializer.Serialize(value ?? new List<StoredSnapshotCell>(), JsonOptions).GetHashCode(),
+            value => JsonSerializer.Deserialize<List<StoredSnapshotCell>>(JsonSerializer.Serialize(value ?? new List<StoredSnapshotCell>(), JsonOptions), JsonOptions) ?? new List<StoredSnapshotCell>()
+        );
+        fBuilder.Property(s => s.Cells)
+            .HasColumnType("jsonb")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, JsonOptions),
+                value => JsonSerializer.Deserialize<List<StoredSnapshotCell>>(value, JsonOptions) ?? new List<StoredSnapshotCell>())
+            .Metadata.SetValueComparer(snapshotCellsComparer);
 
         var oBuilder = modelBuilder.Entity<StoredOperation>();
         oBuilder.OwnsOne(t => t.Amount);

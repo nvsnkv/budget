@@ -17,6 +17,7 @@ import { LanguageSelectorComponent } from "./i18n/language-selector/language-sel
 /** Stable navigation link identifiers; also used in data-testid and the nav.* dictionary keys. */
 export type NavLinkKey =
     | 'logbook'
+    | 'forecast'
     | 'operations'
     | 'details'
     | 'taggingCriteria'
@@ -109,6 +110,7 @@ export class AppComponent {
     const links: { key: NavLinkKey; commands: string[] }[] = this.operationsContextPattern.test(url)
       ? [
           { key: 'logbook', commands: ['/budget', budgetId, 'operations', 'logbook'] },
+          { key: 'forecast', commands: ['/budget', budgetId, 'operations', 'forecast'] },
           { key: 'operations', commands: ['/budget', budgetId, 'operations'] },
           { key: 'retag', commands: ['/budget', budgetId, 'operations', 'retag'] },
           { key: 'bulkChanges', commands: ['/budget', budgetId, 'operations', 'bulk-changes'] },

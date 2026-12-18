@@ -36,6 +36,7 @@ public static class WebControllersExtensions
         services.AddScoped<OperationMapper>();
         services.AddScoped<LogbookMapper>();
         services.AddScoped<TransferMapper>();
+        services.AddScoped<ForecastMapper>();
         services.AddScoped<RangeBuilder>();
         services.AddScoped<IDemoBudgetGenerator, DemoBudgetGenerator>();
         

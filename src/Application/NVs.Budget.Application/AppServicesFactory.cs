@@ -15,6 +15,7 @@ public sealed class AppServicesFactory(
     IBudgetsRepository budgetsRepository,
     IStreamingOperationRepository streamingOperationRepository,
     ITransfersRepository transfersRepository,
+    IForecastSnapshotsRepository forecastSnapshotsRepository,
     IExchangeRatesRepository ratesRepository,
     IExchangeRatesProvider ratesProvider,
     UserCache userCache)
@@ -22,8 +23,8 @@ public sealed class AppServicesFactory(
     public DuplicatesDetectorOptions DuplicatesDetectorOptions => DuplicatesDetectorOptions.Default;
 
     public IBudgetManager CreateAccountManager() => new BudgetManager(budgetsRepository, userCache.CachedUser);
-    public IReckoner CreateReckoner() => new Reckoner(streamingOperationRepository, transfersRepository, CreateMoneyConverter(), CreateDuplicatesDetector(), CreateAccountManager());
-    public IAccountant CreateAccountant() => new Accountant(streamingOperationRepository, transfersRepository, CreateAccountManager(), CreateDuplicatesDetector());
+    public IReckoner CreateReckoner() => new Reckoner(streamingOperationRepository, transfersRepository, forecastSnapshotsRepository, CreateMoneyConverter(), CreateDuplicatesDetector(), CreateAccountManager());
+    public IAccountant CreateAccountant() => new Accountant(streamingOperationRepository, transfersRepository, forecastSnapshotsRepository, budgetsRepository, CreateAccountManager(), CreateDuplicatesDetector());
 
     private MoneyConverter CreateMoneyConverter() => new(ratesRepository, ratesProvider, userCache.CachedUser);
     private DuplicatesDetector CreateDuplicatesDetector() => new(DuplicatesDetectorOptions);

@@ -4,6 +4,7 @@ using FluentAssertions;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Infrastructure.Persistence.EF.Entities;
 using NVs.Budget.Utilities.Expressions;
 using NVs.Budget.Utilities.Testing;
@@ -18,6 +19,7 @@ public class TypeReplacerShould
     {
         _fixture.Inject(LogbookCriteria.Universal);
         _fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        _fixture.Inject<IEnumerable<Expectation>>([]);
     }
 
     [Fact]

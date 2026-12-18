@@ -99,6 +99,12 @@ internal class BudgetsRepository(PersistenceMapper mapper, BudgetContext context
             target.LogbookCriteria.Add(criterion);
         }
 
+        target.Expectations.Clear();
+        foreach (var expectation in updated.Expectations.Select(Mapper.ToStored))
+        {
+            target.Expectations.Add(expectation);
+        }
+
         await context.SaveChangesAsync(ct);
         return Result.Ok(target);
     }

@@ -175,7 +175,7 @@ public class BudgetControllerShould
 
     private static BudgetController CreateController(IMediator mediator, IDemoBudgetGenerator demoGenerator)
     {
-        var mapper = new BudgetMapper(ReadableExpressionsParser.Default);
+        var mapper = new BudgetMapper(ReadableExpressionsParser.Default, new ForecastMapper(new MoneyMapper()));
         return new BudgetController(
             mediator,
             mapper,

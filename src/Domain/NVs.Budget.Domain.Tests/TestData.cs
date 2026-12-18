@@ -22,4 +22,10 @@ internal static class TestData
         }
         return transactions;
     }
+
+    public static Operation GenerateOperation(DateTime timestamp, Money amount, params Tag[] tags)
+    {
+        var budget = new Entities.Budgets.Budget(Guid.NewGuid(), "Test budget", new[] { new Entities.Budgets.Owner(Guid.NewGuid(), "Test owner") });
+        return new Operation(Guid.NewGuid(), timestamp, amount, "Test operation", string.Empty, budget, tags, null);
+    }
 }

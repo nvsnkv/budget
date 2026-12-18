@@ -1,0 +1,246 @@
+<section class="expectations-section">
+  <div class="section-header-main">
+    <div>
+      <h3 tuiTitle size="m">{{ 'forecastExpectations.title' | translate }}</h3>
+      <p class="section-subtitle">{{ 'forecastExpectations.subtitle' | translate }}</p>
+    </div>
+    @if (!editorActive()) {
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="m"
+        [disabled]="isLoading()"
+        (click)="startAdd()"
+        data-testid="expectation-add">
+        {{ 'forecastExpectations.add' | translate }}
+      </button>
+    }
+  </div>
+
+  <tui-loader [overlay]="true" [loading]="isLoading()">
+    @if (expectations().length === 0 && !editorActive()) {
+      <div class="empty-state">{{ 'forecastExpectations.emptyState' | translate }}</div>
+    } @else {
+      <ul class="expectations-list">
+        @for (expectation of expectations(); track $index; let i = $index) {
+          <li class="expectation-item">
+            <div class="expectation-info">
+              <strong class="expectation-target">{{ expectation.targetCriterion }}</strong>
+              @if (expectation.note) {
+                <span class="expectation-note">{{ expectation.note }}</span>
+              }
+              <span class="expectation-spans">
+                {{ 'forecastExpectations.spanCount' | translatePlural: expectation.spans.length }}
+              </span>
+            </div>
+            <div class="expectation-actions">
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="s"
+                [disabled]="editorActive() || saving()"
+                (click)="startEdit(i)"
+                data-testid="expectation-edit">
+                {{ 'common.edit' | translate }}
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="destructive"
+                size="s"
+                [disabled]="saving()"
+                (click)="removeExpectation(i)">
+                {{ 'common.delete' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (editorActive()) {
+      <form [formGroup]="form" class="expectation-editor" data-testid="expectation-editor">
+        <h4 tuiTitle size="s">
+          {{ (editingIndex() === null ? 'forecastExpectations.addTitle' : 'forecastExpectations.editTitle') | translate }}
+        </h4>
+
+        <div class="editor-grid">
+          <div class="select-field">
+            <label class="select-label" for="expectation-target">{{ 'forecastExpectations.targetCriterion' | translate }}</label>
+            <select id="expectation-target" class="tui-select" formControlName="targetCriterion">
+              <option value="">{{ 'forecastExpectations.targetPlaceholder' | translate }}</option>
+              @for (option of criteriaOptions(); track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="select-field">
+            <label class="select-label" for="expectation-currency">{{ 'manualImport.currency' | translate }}</label>
+            <select id="expectation-currency" class="tui-select" formControlName="currency">
+              @for (currency of currencies; track currency) {
+                <option [value]="currency">{{ currency }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <tui-textfield>
+          <label tuiLabel>{{ 'forecastExpectations.noteOptional' | translate }}</label>
+          <input
+            tuiInput
+            type="text"
+            formControlName="note"
+            [placeholder]="'forecastExpectations.notePlaceholder' | translate"
+          />
+        </tui-textfield>
+
+        <div class="spans-generator">
+          <h4 tuiTitle size="s">{{ 'forecastExpectations.spansWindow' | translate }}</h4>
+
+          <div class="generator-grid">
+            <div class="date-field">
+              <tui-textfield>
+                <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
+                <input tuiInput type="date" formControlName="windowFrom" data-testid="span-window-from" />
+              </tui-textfield>
+            </div>
+
+            <div class="date-field">
+              <tui-textfield>
+                <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
+                <input tuiInput type="date" formControlName="windowTill" data-testid="span-window-till" />
+              </tui-textfield>
+            </div>
+
+            <div class="cron-field">
+              <div class="section-header">
+                <label tuiLabel>{{ 'forecastView.cronExpression' | translate }}</label>
+                <label class="mode-toggle" tuiLabel>
+                  <input
+                    tuiCheckbox
+                    type="checkbox"
+                    [(ngModel)]="useCronPresets"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  {{ 'forecastView.usePresets' | translate }}
+                </label>
+              </div>
+
+              @if (!useCronPresets) {
+                <tui-textfield>
+                  <input
+                    tuiInput
+                    type="text"
+                    formControlName="cronExpression"
+                    [placeholder]="'forecastView.cronPlaceholder' | translate"
+                  />
+                </tui-textfield>
+                <app-examples-section
+                  [examples]="cronExamples()"
+                  [expanded]="false"
+                  [title]="'examples.commonTitle' | translate">
+                </app-examples-section>
+              } @else {
+                <div class="preset-buttons">
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedCronPreset === 'monthly' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setCronPreset('monthly')">
+                    {{ 'forecastView.monthly' | translate }}
+                  </button>
+                  <button
+                    tuiButton
+                    type="button"
+                    [appearance]="selectedCronPreset === 'yearly' ? 'primary' : 'secondary'"
+                    size="s"
+                    (click)="setCronPreset('yearly')">
+                    {{ 'forecastView.yearly' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <button
+            tuiButton
+            type="button"
+            appearance="secondary"
+            size="s"
+            [disabled]="!canGenerateSpans || generating()"
+            (click)="generateSpans()"
+            data-testid="expectation-generate">
+            {{ 'forecastExpectations.generateSpans' | translate }}
+          </button>
+        </div>
+
+        @if (spansArray.controls.length > 0) {
+          <div class="spans-section" formArrayName="spans" data-testid="expectation-spans">
+            <h4 tuiTitle size="s">
+              {{ 'forecastExpectations.generatedSpans' | translatePlural: spansArray.controls.length }}
+            </h4>
+
+            <div class="span-header-row">
+              <span class="span-range-header">{{ 'forecastExpectations.period' | translate }}</span>
+              <span class="span-amount-header">{{ 'operationsTable.amount' | translate }}</span>
+              <span class="span-tolerance-header">{{ 'forecastExpectations.tolerance' | translate }}</span>
+            </div>
+
+            @for (span of spansArray.controls; track span; let i = $index) {
+              <div class="span-row" [formGroupName]="i">
+                <span class="span-range">{{ spanRangeLabel(i) }}</span>
+                <!-- Plain inputs on purpose: Taiga's tuiInput directive must live inside a
+                     <tui-textfield> host (it injects it), which does not fit this compact grid. -->
+                <input
+                  class="span-input"
+                  type="number"
+                  step="any"
+                  lang="en"
+                  formControlName="amount"
+                  data-testid="span-amount"
+                  (input)="onSpanInput(i)" />
+                <input
+                  class="span-input"
+                  type="number"
+                  step="any"
+                  min="0"
+                  lang="en"
+                  formControlName="tolerance"
+                  data-testid="span-tolerance"
+                  (input)="onSpanInput(i)" />
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="spans-hint">{{ 'forecastExpectations.spansRequired' | translate }}</p>
+        }
+
+        <div class="editor-actions">
+          <button
+            tuiButton
+            type="button"
+            appearance="primary"
+            size="m"
+            [disabled]="form.invalid || saving() || generating()"
+            (click)="save()"
+            data-testid="expectation-save">
+            {{ 'common.save' | translate }}
+          </button>
+          <button
+            tuiButton
+            type="button"
+            appearance="flat"
+            size="m"
+            [disabled]="saving()"
+            (click)="cancelEdit()">
+            {{ 'common.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </tui-loader>
+</section>
