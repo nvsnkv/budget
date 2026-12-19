@@ -426,16 +426,17 @@ function Build-DockerImage {
         [string]$Name,
         [string]$DockerfilePath,
         [string]$Context,
-        [string]$Tag
+        [string]$Tag,
+        [string]$Version = ""
     )
-    
+
     Write-Step "Building $Name"
     Write-Info "Dockerfile: $DockerfilePath"
     Write-Info "Context: $Context"
     Write-Info "Tag: $Tag"
-    
+
     try {
-        docker build -f $DockerfilePath -t $Tag $Context
+        docker build -f $DockerfilePath -t $Tag --build-arg "VERSION=$Version" $Context
         
         if ($LASTEXITCODE -ne 0) {
             Write-ErrorMessage "Failed to build $Name"
@@ -616,7 +617,8 @@ function Main {
             -Name "Server (with embedded client)" `
             -DockerfilePath $serverDockerfile `
             -Context $repoRoot `
-            -Tag $serverLocalTag
+            -Tag $serverLocalTag `
+            -Version $Version
 
         if (-not $serverSuccess) {
             Write-ErrorMessage "Server build failed. Aborting."

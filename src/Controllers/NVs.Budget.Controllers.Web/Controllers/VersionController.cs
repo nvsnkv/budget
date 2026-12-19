@@ -2,6 +2,7 @@ using System.Reflection;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NVs.Budget.Controllers.Web.Utils;
 
 namespace NVs.Budget.Controllers.Web.Controllers;
 
@@ -16,7 +17,9 @@ public class VersionController : ControllerBase
     public VersionResponse GetVersion()
     {
         var entryAssembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
-        var version = entryAssembly.GetName().Version?.ToString() ?? "unknown";
+        var version = AppVersion.Resolve(
+            Environment.GetEnvironmentVariable(AppVersion.EnvironmentVariable),
+            entryAssembly);
         return new VersionResponse(version);
     }
 }
