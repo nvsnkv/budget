@@ -69,10 +69,10 @@
         <div class="editor-grid">
           <div class="select-field">
             <label class="select-label" for="expectation-target">{{ 'forecastExpectations.targetCriterion' | translate }}</label>
-            <select id="expectation-target" class="tui-select" formControlName="targetCriterion">
+            <select id="expectation-target" class="tui-select" formControlName="targetCriterion" data-testid="expectation-target">
               <option value="">{{ 'forecastExpectations.targetPlaceholder' | translate }}</option>
-              @for (option of criteriaOptions(); track option) {
-                <option [value]="option">{{ option }}</option>
+              @for (option of criteriaTargets(); track option.description) {
+                <option [value]="option.description">{{ option.label }}</option>
               }
             </select>
           </div>

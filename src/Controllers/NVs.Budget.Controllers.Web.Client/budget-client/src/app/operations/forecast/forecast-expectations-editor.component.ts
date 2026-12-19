@@ -10,6 +10,12 @@ import { CriteriaExample } from '../shared/models/example.interface';
 import { ForecastApiService } from './forecast-api.service';
 import { ExpectationModel, ExpectedSpanModel, NamedRangeResponse } from './models';
 
+/** An expectation target: a logbook criterion (any tree level) with its path for display. */
+export interface CriterionTarget {
+  description: string;
+  label: string;
+}
+
 /**
  * Manages the budget expectations: lists them, and provides an add/edit flow
  * where spans are generated from a window + cron expression (server-side
@@ -41,8 +47,8 @@ export class ForecastExpectationsEditorComponent {
   private readonly i18n = inject(I18nService);
 
   readonly budgetId = input.required<string>();
-  /** Descriptions of the budget logbook criteria — valid expectation targets. */
-  readonly criteriaOptions = input<string[]>([]);
+  /** Logbook criteria (including nested ones) that are valid expectation targets. */
+  readonly criteriaTargets = input<CriterionTarget[]>([]);
   readonly defaultCurrency = input('RUB');
 
   readonly isLoading = signal(false);
@@ -94,7 +100,7 @@ export class ForecastExpectationsEditorComponent {
     this.editorActive.set(true);
     this.spansArray.clear();
     this.form.reset({
-      targetCriterion: this.criteriaOptions()[0] ?? '',
+      targetCriterion: this.criteriaTargets()[0]?.description ?? '',
       note: '',
       currency: this.defaultCurrency(),
       windowFrom: '',

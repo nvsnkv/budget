@@ -11,10 +11,11 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { ExamplesSectionComponent } from '../shared/components/examples-section/examples-section.component';
 import { CriteriaExample } from '../shared/models/example.interface';
 import { BudgetApiService } from '../../budget/budget-api.service';
+import type { LogbookCriteriaResponse } from '../../budget/models';
 import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../shared/date-api.utils';
 import { ForecastApiService } from './forecast-api.service';
 import { ForecastCellResponse, ForecastResponse, ForecastRowResponse, MoneyResponse, NamedRangeResponse } from './models';
-import { ForecastExpectationsEditorComponent } from './forecast-expectations-editor.component';
+import { ForecastExpectationsEditorComponent, CriterionTarget } from './forecast-expectations-editor.component';
 import { ForecastSnapshotsComponent, SnapshotViewFilters } from './forecast-snapshots.component';
 
 /** A criteria tree row flattened for the matrix table. */
@@ -72,6 +73,8 @@ export class ForecastViewComponent {
   outputCurrency = this.items[0];
   selectedLogbookCriteria = '';
   availableLogbookCriteria = signal<string[]>([]);
+  /** Every criterion of every logbook criteria tree (nested included), as expectation targets. */
+  readonly criteriaTargets = signal<CriterionTarget[]>([]);
   useDatePresets = true;
   useCronPresets = true;
   selectedDatePreset: 'lastYear' | 'currentYear' | 'lastMonth' | 'currentMonth' | null = 'currentYear';
@@ -398,12 +401,47 @@ export class ForecastViewComponent {
           this.selectedLogbookCriteria = this.availableLogbookCriteria()[0];
         }
 
+        this.criteriaTargets.set(this.buildCriteriaTargets(budget?.logbookCriteria ?? []));
+
         this.loadForecast();
       },
       error: () => {
         this.availableLogbookCriteria.set([]);
+        this.criteriaTargets.set([]);
         this.loadForecast();
       }
     });
+  }
+
+  /**
+   * Flattens every logbook criteria tree into expectation targets: any node (root or nested)
+   * can be targeted - the forecast matches by description. Labels carry the full path so
+   * equally named rows from different branches stay distinguishable; descriptions are
+   * deduplicated case-insensitively (matching picks the first node anyway).
+   */
+  private buildCriteriaTargets(roots: LogbookCriteriaResponse[]): CriterionTarget[] {
+    const targets: CriterionTarget[] = [];
+    const seen = new Set<string>();
+
+    const visit = (node: LogbookCriteriaResponse, path: string[]): void => {
+      const description = node.description?.trim();
+      if (description) {
+        const key = description.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          targets.push({ description, label: [...path, description].join(' — ') });
+        }
+      }
+
+      for (const child of node.subcriteria ?? []) {
+        visit(child, description ? [...path, description] : path);
+      }
+    };
+
+    for (const root of roots) {
+      visit(root, []);
+    }
+
+    return targets;
   }
 }

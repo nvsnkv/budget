@@ -20,7 +20,16 @@ describe('ForecastViewComponent', () => {
     owners: [],
     taggingCriteria: [],
     transferCriteria: [],
-    logbookCriteria: [{ description: 'Expenses' }, { description: 'Default' }]
+    logbookCriteria: [
+      {
+        description: 'Expenses',
+        subcriteria: [
+          { description: 'Food', subcriteria: [{ description: 'Groceries' }] },
+          { description: 'Transport' }
+        ]
+      },
+      { description: 'Default' }
+    ]
   };
 
   const forecast: ForecastResponse = {
@@ -258,6 +267,19 @@ describe('ForecastViewComponent', () => {
       'Default',
       'USD'
     );
+  });
+
+  it('should offer nested logbook criteria as expectation targets with path labels', () => {
+    const fixture = createComponent(forecast, {});
+    const component = fixture.componentInstance;
+
+    expect(component.criteriaTargets()).toEqual([
+      { description: 'Expenses', label: 'Expenses' },
+      { description: 'Food', label: 'Expenses — Food' },
+      { description: 'Groceries', label: 'Expenses — Food — Groceries' },
+      { description: 'Transport', label: 'Expenses — Transport' },
+      { description: 'Default', label: 'Default' }
+    ]);
   });
 
   it('should tolerate cleared dates when building snapshot filters', () => {

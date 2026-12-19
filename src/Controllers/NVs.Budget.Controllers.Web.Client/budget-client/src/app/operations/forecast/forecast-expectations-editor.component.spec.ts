@@ -77,7 +77,10 @@ describe('ForecastExpectationsEditorComponent', () => {
 
     fixture = TestBed.createComponent(ForecastExpectationsEditorComponent);
     fixture.componentRef.setInput('budgetId', 'b-1');
-    fixture.componentRef.setInput('criteriaOptions', ['Rent', 'Food']);
+    fixture.componentRef.setInput('criteriaTargets', [
+      { description: 'Rent', label: 'Spending — Rent' },
+      { description: 'Food', label: 'Spending — Food — Groceries' }
+    ]);
     fixture.detectChanges();
   });
 
