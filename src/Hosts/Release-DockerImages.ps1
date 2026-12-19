@@ -8,8 +8,19 @@
     Angular client embedded in wwwroot), optionally tags it with version information,
     and pushes it to a Docker registry.
 
+    Versions come in two shapes: Year.Month.N for releases (-Release) and
+    Year.Month.N.B for regular builds, where N is the release number (it only
+    advances when -Release is passed) and B is the build number (incremented
+    on every regular build of the upcoming release).
+
 .PARAMETER Version
-    Version tag for the image (e.g., "1.0.0", "2026.1.1"). If not specified, automatically generates next version in format Year.Month.Number (e.g., 2026.1.1, 2026.1.2)
+    Version tag for the image (e.g., "1.0.0", "2026.1.1", "2026.1.1.1"). If not specified, automatically generates the next version: Year.Month.N.B for regular builds (e.g., 2026.1.1.1, 2026.1.1.2) or Year.Month.N for releases with -Release (e.g., 2026.1.1, 2026.1.2)
+
+.PARAMETER Release
+    Produce a release version in format Year.Month.N (e.g., 2026.1.1, 2026.1.2).
+    Without this switch, regular builds append a build number instead
+    (Year.Month.N.B, e.g., 2026.1.1.1); the release number (the third component)
+    only advances when this switch is passed
 
 .PARAMETER SkipBuild
     Skip building images and only push existing ones
@@ -28,7 +39,11 @@
 
 .EXAMPLE
     .\Release-DockerImages.ps1
-    Automatically generates next version (e.g., 2026.1.1) and builds/pushes the image
+    Automatically generates the next regular build version (e.g., 2026.1.1.1) and builds/pushes the image
+
+.EXAMPLE
+    .\Release-DockerImages.ps1 -Release
+    Automatically generates the next release version (e.g., 2026.1.1) and builds/pushes the image
 
 .EXAMPLE
     .\Release-DockerImages.ps1 -Version "1.2.3"
@@ -47,7 +62,10 @@
 param(
     [Parameter(Mandatory=$false)]
     [string]$Version = "",
-    
+
+    [Parameter(Mandatory=$false)]
+    [switch]$Release,
+
     [Parameter(Mandatory=$false)]
     [switch]$SkipBuild,
     
@@ -102,16 +120,18 @@ function Write-Step {
     Write-ColorOutput "`n==> $Message" "Magenta"
 }
 
-# Get next version in format Year.Month.Number
+# Get the next version: Year.Month.N for releases (-Release), Year.Month.N.B for regular builds
 function Get-NextVersion {
     param(
         [string]$RepositoryRoot,
-        [string]$ImageName
+        [string]$ImageName,
+        [switch]$Release
     )
 
     $currentYear = (Get-Date).Year
     $currentMonth = (Get-Date).Month
-    $versionPattern = "^${currentYear}\.${currentMonth}\.(\d+)$"
+    # Matches both release tags (Year.Month.N) and build tags (Year.Month.N.B) of the current month
+    $versionPattern = "^${currentYear}\.${currentMonth}\.\d+(\.\d+)?$"
 
     $existingVersions = @()
 
@@ -137,20 +157,39 @@ function Get-NextVersion {
         Write-Warning "Could not query local images: $_"
     }
 
-    # Find the highest number for current year.month
-    $maxNumber = 0
+    # Highest release number (third component) among 3-part release tags of this Year.Month
+    $maxRelease = 0
     foreach ($version in $existingVersions) {
-        if ($version -match $versionPattern) {
-            $number = [int]$matches[1]
-            if ($number -gt $maxNumber) {
-                $maxNumber = $number
-            }
+        $parts = $version -split '\.'
+        if ($parts.Length -ne 3) {
+            continue
+        }
+        $releaseNumber = [int]$parts[2]
+        if ($releaseNumber -gt $maxRelease) {
+            $maxRelease = $releaseNumber
         }
     }
 
-    # Return next version
-    $nextNumber = $maxNumber + 1
-    return "${currentYear}.${currentMonth}.${nextNumber}"
+    # A release advances the release number itself: Year.Month.N
+    if ($Release) {
+        return "${currentYear}.${currentMonth}.$($maxRelease + 1)"
+    }
+
+    # A regular build appends a build number to the upcoming release: Year.Month.N.B
+    $targetRelease = $maxRelease + 1
+    $maxBuild = 0
+    foreach ($version in $existingVersions) {
+        $parts = $version -split '\.'
+        if ($parts.Length -ne 4 -or [int]$parts[2] -ne $targetRelease) {
+            continue
+        }
+        $buildNumber = [int]$parts[3]
+        if ($buildNumber -gt $maxBuild) {
+            $maxBuild = $buildNumber
+        }
+    }
+
+    return "${currentYear}.${currentMonth}.${targetRelease}.$($maxBuild + 1)"
 }
 
 # Clean up old Docker images
@@ -187,8 +226,8 @@ function Remove-OldImages {
                         if ($fullName -match '^[^:]+:(.+)$') {
                             $tag = $matches[1]
                             
-                            # Only process version tags in format Year.Month.Number
-                            if ($tag -match '^\d{4}\.\d+\.\d+$') {
+                            # Only process version tags in format Year.Month.Number or Year.Month.Number.Build
+                            if ($tag -match '^\d{4}\.\d+\.\d+(\.\d+)?$') {
                                 # Check if we already have this tag (avoid duplicates)
                                 $existing = $allImages | Where-Object { $_.Tag -eq $tag }
                                 if (-not $existing) {
@@ -220,12 +259,16 @@ function Remove-OldImages {
     }
     
     # Sort by version (newest first)
-    # Convert version string to numeric value for proper sorting
+    # Convert version string to a numeric sort key covering all four components.
+    # A 3-part release tag (Year.Month.N) must sort as NEWER than every 4-part
+    # build tag (Year.Month.N.B) of the same release, so the missing build
+    # number is treated as a very large value.
     $sortedImages = $allImages | Sort-Object {
         $parts = $_.Tag -split '\.'
-        if ($parts.Length -eq 3) {
+        if ($parts.Length -eq 3 -or $parts.Length -eq 4) {
             try {
-                [int]$parts[0] * 10000 + [int]$parts[1] * 100 + [int]$parts[2]
+                $buildNumber = if ($parts.Length -eq 4) { [long]$parts[3] } else { 999999L }
+                [long]$parts[0] * 10000000000L + [long]$parts[1] * 100000000L + [long]$parts[2] * 1000000L + $buildNumber
             }
             catch {
                 0
@@ -499,6 +542,7 @@ function Main {
 "@ "Cyan"
     
     Write-Info "Version: $Version"
+    Write-Info "Release: $Release"
     Write-Info "Skip Build: $SkipBuild"
     Write-Info "Skip Push: $SkipPush"
     Write-Host ""
@@ -548,7 +592,7 @@ function Main {
     # Auto-generate version if not provided
     if ([string]::IsNullOrWhiteSpace($Version)) {
         Write-Step "Auto-generating next version"
-        $Version = Get-NextVersion -RepositoryRoot $repoRoot -ImageName $serverImageName
+        $Version = Get-NextVersion -RepositoryRoot $repoRoot -ImageName $serverImageName -Release:$Release
         Write-Success "Generated version: $Version"
     }
 

@@ -7,15 +7,22 @@
 #
 # Usage:
 #   ./release-docker-images.sh                                  # auto version, build + push
+#   ./release-docker-images.sh --release                        # auto release version, build + push
 #   ./release-docker-images.sh --version 1.2.3                  # specific version
 #   ./release-docker-images.sh --skip-push                      # build locally only
 #   ./release-docker-images.sh --skip-build --version 1.2.3     # push an existing image
 #   ./release-docker-images.sh --cleanup-old-images --keep-versions 3
 #
 # Options:
-#   --version <version>      Version tag for the image (e.g., "1.0.0", "2026.1.1").
-#                            If not specified, automatically generates the next version
-#                            in format Year.Month.Number (e.g., 2026.10.1, 2026.10.2)
+#   --version <version>      Version tag for the image (e.g., "1.0.0", "2026.10.1", "2026.10.1.1").
+#                            If not specified, automatically generates the next version:
+#                            Year.Month.N.B for regular builds (e.g., 2026.10.1.1, 2026.10.1.2)
+#                            or Year.Month.N for releases with --release
+#                            (e.g., 2026.10.1, 2026.10.2)
+#   --release, -r            Produce a release version in format Year.Month.N (e.g., 2026.10.1,
+#                            2026.10.2). Without it, regular builds append a build number instead
+#                            (Year.Month.N.B, e.g., 2026.10.1.1); the release number (the third
+#                            component) only advances when this flag is passed
 #   --skip-build             Skip building images and only push existing ones
 #   --skip-push              Build images but skip pushing to registry
 #   --configure-registry     Force reconfiguration of Docker registry settings
@@ -33,6 +40,7 @@ CONFIG_FILE="$SCRIPT_DIR/docker-registry-config.json"
 
 # Script configuration
 VERSION=""
+RELEASE=false
 SKIP_BUILD=false
 SKIP_PUSH=false
 CONFIGURE_REGISTRY=false
@@ -217,14 +225,17 @@ ensure_git_tag() {
     log_success "Created git tag '$version'"
 }
 
-# Get next version in format Year.Month.Number
+# Get the next version: Year.Month.N for releases (--release), Year.Month.N.B for regular builds
 get_next_version() {
-    local repo_root="$1" image_name="$2"
-    local current_year current_month pattern versions version max_number number
+    local repo_root="$1" image_name="$2" is_release="$3"
+    local current_year current_month pattern versions version
+    local -a parts
+    local max_release target_release max_build release_number build_number
 
     current_year="$(date +%Y)"
     current_month=$((10#$(date +%m)))
-    pattern="^${current_year}\\.${current_month}\\.[0-9]+$"
+    # Matches both release tags (Year.Month.N) and build tags (Year.Month.N.B) of the current month
+    pattern="^${current_year}\\.${current_month}\\.[0-9]+(\\.[0-9]+)?$"
 
     versions=""
 
@@ -234,17 +245,37 @@ get_next_version() {
     versions+="
 $(docker images --format '{{.Tag}}' "$image_name" 2>/dev/null | grep -E "$pattern" || true)"
 
-    # Find the highest number for current year.month
-    max_number=0
+    # Highest release number (third component) among 3-part release tags of this Year.Month
+    max_release=0
     for version in $versions; do
-        number=$((10#${version##*.}))
-        if [ "$number" -gt "$max_number" ]; then
-            max_number="$number"
+        IFS='.' read -r -a parts <<< "$version"
+        [ "${#parts[@]}" -eq 3 ] || continue
+        release_number=$((10#${parts[2]}))
+        if [ "$release_number" -gt "$max_release" ]; then
+            max_release="$release_number"
         fi
     done
 
-    # Return next version
-    printf '%s.%s.%s\n' "$current_year" "$current_month" "$((max_number + 1))"
+    # A release advances the release number itself: Year.Month.N
+    if [ "$is_release" = true ]; then
+        printf '%s.%s.%s\n' "$current_year" "$current_month" "$((max_release + 1))"
+        return 0
+    fi
+
+    # A regular build appends a build number to the upcoming release: Year.Month.N.B
+    target_release="$((max_release + 1))"
+    max_build=0
+    for version in $versions; do
+        IFS='.' read -r -a parts <<< "$version"
+        [ "${#parts[@]}" -eq 4 ] || continue
+        [ "$((10#${parts[2]}))" -eq "$target_release" ] || continue
+        build_number=$((10#${parts[3]}))
+        if [ "$build_number" -gt "$max_build" ]; then
+            max_build="$build_number"
+        fi
+    done
+
+    printf '%s.%s.%s.%s\n' "$current_year" "$current_month" "$target_release" "$((max_build + 1))"
 }
 
 # Lists version-tagged images for the given repository patterns as "sortkey|full-name" lines,
@@ -256,10 +287,14 @@ list_versioned_images() {
     done | awk -F':' '
         {
             tag = $NF
-            if (tag ~ /^[0-9][0-9][0-9][0-9][.][0-9]+[.][0-9]+$/ && !(tag in seen)) {
+            if (tag ~ /^[0-9][0-9][0-9][0-9][.][0-9]+[.][0-9]+([.][0-9]+)?$/ && !(tag in seen)) {
                 seen[tag] = 1
-                split(tag, p, ".")
-                printf "%012d|%s\n", p[1] * 10000 + p[2] * 100 + p[3], $0
+                nparts = split(tag, p, ".")
+                # A 3-part release tag (Year.Month.N) is NEWER than every 4-part build
+                # tag (Year.Month.N.B) of the same release, so the missing build
+                # number is treated as a very large value.
+                build = (nparts == 4) ? p[4] : 999999
+                printf "%04d%02d%02d%06d|%s\n", p[1], p[2], p[3], build, $0
             }
         }'
 }
@@ -335,6 +370,7 @@ main() {
 ╚═══════════════════════════════════════════════════════════╝${C_RESET}"
 
     log_info "Version: ${VERSION:-<auto>}"
+    log_info "Release: $RELEASE"
     log_info "Skip Build: $SKIP_BUILD"
     log_info "Skip Push: $SKIP_PUSH"
     echo
@@ -386,7 +422,7 @@ main() {
     # Auto-generate version if not provided
     if [ -z "$(trim "$VERSION")" ]; then
         log_step "Auto-generating next version"
-        VERSION="$(get_next_version "$repo_root" "$server_image_name")"
+        VERSION="$(get_next_version "$repo_root" "$server_image_name" "$RELEASE")"
         log_success "Generated version: $VERSION"
     fi
 
@@ -472,6 +508,7 @@ while [ $# -gt 0 ]; do
         --version)
             [ $# -ge 2 ] || { echo "Error: --version requires a value" >&2; exit 1; }
             VERSION="$2"; shift 2 ;;
+        --release|-r) RELEASE=true; shift ;;
         --skip-build) SKIP_BUILD=true; shift ;;
         --skip-push) SKIP_PUSH=true; shift ;;
         --configure-registry) CONFIGURE_REGISTRY=true; shift ;;

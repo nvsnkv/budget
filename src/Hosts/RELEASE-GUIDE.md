@@ -2,7 +2,7 @@
 
 This guide explains how to use the `release-docker-images.sh` script to build and publish Docker images for the Budget application.
 
-A PowerShell equivalent, `Release-DockerImages.ps1`, lives next to it for Windows users. Both scripts do the same thing; parameter names map directly (`--version 1.2.3` ↔ `-Version "1.2.3"`, `--skip-push` ↔ `-SkipPush`, `--cleanup-old-images` ↔ `-CleanupOldImages`, etc.). Examples below use the bash variant.
+A PowerShell equivalent, `Release-DockerImages.ps1`, lives next to it for Windows users. Both scripts do the same thing; parameter names map directly (`--version 1.2.3` ↔ `-Version "1.2.3"`, `--release` ↔ `-Release`, `--skip-push` ↔ `-SkipPush`, `--cleanup-old-images` ↔ `-CleanupOldImages`, etc.). Examples below use the bash variant.
 
 ## Prerequisites
 
@@ -34,15 +34,25 @@ The script will save these settings in `docker-registry-config.json` for future 
 
 ## Usage Examples
 
-### Build and Push with Auto-Generated Version
+### Build and Push with Auto-Generated Version (Regular Build)
 ```bash
 ./release-docker-images.sh
 ```
+Generates the next build version (`Year.Month.N.B`, e.g., `2026.12.1.1`).
+
+### Cut a Release
+```bash
+./release-docker-images.sh --release
+```
+Generates the next release version (`Year.Month.N`, e.g., `2026.12.1`) instead of a build
+version. The release number (the third component) only advances when this flag is passed.
 
 ### Build and Push with Specific Version
 ```bash
 ./release-docker-images.sh --version 1.2.3
 ```
+The explicit version is used verbatim and may use any format, including 4-part versions
+(e.g., `--version 9.9.9.9`).
 
 ### Build Locally Without Pushing
 ```bash
@@ -63,7 +73,8 @@ The script will save these settings in `docker-registry-config.json` for future 
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `--version <v>` | Version tag for the image | Auto-generated `Year.Month.Number` (e.g., `2026.10.1`) |
+| `--version <v>` | Version tag for the image (used verbatim; any format, incl. 4-part e.g. `2026.12.1.1`) | Auto-generated: `Year.Month.N.B` for regular builds (e.g., `2026.10.1.1`) or `Year.Month.N` with `--release` (e.g., `2026.10.1`) |
+| `--release`, `-r` | Produce a release version (`Year.Month.N`) instead of a regular build (`Year.Month.N.B`); the release number only advances with this flag (`-Release` in PowerShell) | `false` |
 | `--skip-build` | Skip building the image, only push an existing one | `false` |
 | `--skip-push` | Build the image but don't push to registry | `false` |
 | `--configure-registry` | Force reconfiguration of registry settings | `false` |
@@ -208,26 +219,46 @@ docker run -p 5153:5153 budget-server:dev
 
 Note: The client is now embedded in the server image, so only the server container is needed.
 
-## Version Tagging Strategy
+## Versioning
 
-Consider using semantic versioning:
-- **Major.Minor.Patch**: `1.2.3` for releases
-- **latest**: Always points to the most recent stable release
-- **dev**: Development builds
-- **Branch names**: `feature-auth`, `hotfix-123`
+Auto-generated versions have the shape `Year.Month.N` or `Year.Month.N.B`:
 
-Example workflow:
+- **`N` — release number.** It only advances when you pass `--release` (`-Release` in PowerShell).
+- **`B` — build number.** Regular builds (no flag) target the *upcoming* release number `N + 1`
+  and append `B`, so the third component stays stable between releases.
+
+| Invocation | Kind | Format / example |
+|------------|------|------------------|
+| `./release-docker-images.sh` | Regular build | `Year.Month.N.B` — e.g., `2026.12.1.1`, `2026.12.1.2` |
+| `./release-docker-images.sh --release` | Release | `Year.Month.N` — e.g., `2026.12.1`, `2026.12.2` |
+
+Both scripts derive the next version from the git tags plus the local `budget-server` image
+tags for the current `Year.Month`:
+
+1. `N` = the highest third component among existing 3-part `Year.Month.N` release tags
+   (`0` if there are none yet).
+2. Without `--release`, the script targets the upcoming release `N + 1` and takes
+   `B` = the highest fourth component among existing `Year.Month.(N+1).B` tags (`0` if none);
+   the version is `Year.Month.(N+1).(B+1)`.
+3. With `--release`, the version is `Year.Month.(N+1)` — no build number.
+
+Example timeline:
+
 ```bash
-# Development build
-./release-docker-images.sh --version dev --skip-push
-
-# Release candidate
-./release-docker-images.sh --version 1.2.3-rc1
-
-# Production release
-./release-docker-images.sh --version 1.2.3
-./release-docker-images.sh --version latest
+./release-docker-images.sh              # 2026.12.1.1  (regular build)
+./release-docker-images.sh              # 2026.12.1.2  (regular build)
+./release-docker-images.sh --release    # 2026.12.1    (release)
+./release-docker-images.sh              # 2026.12.2.1  (regular build)
+./release-docker-images.sh              # 2026.12.2.2  (regular build)
+./release-docker-images.sh --release    # 2026.12.2    (release)
 ```
+
+Whatever version is built also gets a git tag of the same name (created only if it does not
+already exist). An explicit `--version` overrides the generated version verbatim and may use
+any format, including 4-part versions (e.g., `--version 9.9.9.9`).
+
+`--cleanup-old-images` recognizes both formats and keeps the most recent versions; a release
+tag `Year.Month.N` counts as newer than all of its `Year.Month.N.B` build images.
 
 ## Support
 
