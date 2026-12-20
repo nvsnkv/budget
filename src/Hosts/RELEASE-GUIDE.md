@@ -91,6 +91,7 @@ The explicit version is used verbatim and may use any format, including 4-part v
    - Stage 1 (node): builds the Angular client production bundle
    - Stage 2 (sdk): publishes the .NET server
    - Final stage: aspnet runtime with the client assets embedded in `/app/wwwroot`
+   - Stamps the image with the version via the `VERSION` build arg (see [Version Stamping](#version-stamping))
    - Tags as `budget-server:<version>`
 4. **Logs into Registry**: Authenticates with the configured Docker registry
 5. **Pushes Server Image**: Tags and pushes the server image (which includes the embedded client) to the registry
@@ -259,6 +260,15 @@ any format, including 4-part versions (e.g., `--version 9.9.9.9`).
 
 `--cleanup-old-images` recognizes both formats and keeps the most recent versions; a release
 tag `Year.Month.N` counts as newer than all of its `Year.Month.N.B` build images.
+
+## Version Stamping
+
+Built images are stamped with the version being released via the Docker `VERSION` build arg,
+which the Dockerfile exposes to the app as the `APP_VERSION` environment variable; the
+version endpoint (`GET /api/v0.1/version`) serves it. This is why 4-part build versions
+(e.g., `2026.12.8.1`) now display correctly in the client: GitVersion only understands
+3-part tags and stays frozen on the last release tag, so it remains only the fallback for
+local, unstamped builds.
 
 ## Support
 

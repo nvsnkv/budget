@@ -165,14 +165,14 @@ connect_docker_registry() {
 
 # Build Docker image
 build_docker_image() {
-    local name="$1" dockerfile="$2" context="$3" tag="$4"
+    local name="$1" dockerfile="$2" context="$3" tag="$4" version="${5:-}"
 
     log_step "Building $name"
     log_info "Dockerfile: $dockerfile"
     log_info "Context: $context"
     log_info "Tag: $tag"
 
-    if ! docker build -f "$dockerfile" -t "$tag" "$context"; then
+    if ! docker build -f "$dockerfile" -t "$tag" --build-arg "VERSION=$version" "$context"; then
         log_error "Failed to build $name"
         return 1
     fi
@@ -441,7 +441,7 @@ main() {
         log_step "Starting Docker Image Build"
 
         local server_dockerfile="$hosts_dir/NVs.Budget.Hosts.Web.Server/Dockerfile"
-        if ! build_docker_image "Server (with embedded client)" "$server_dockerfile" "$repo_root" "$server_local_tag"; then
+        if ! build_docker_image "Server (with embedded client)" "$server_dockerfile" "$repo_root" "$server_local_tag" "$VERSION"; then
             log_error "Server build failed. Aborting."
             exit 1
         fi
