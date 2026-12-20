@@ -24,4 +24,5 @@ internal class StoredBudget(Guid id, string name) : DbRecord, ITrackableEntity<G
     public virtual IList<StoredTransferCriterion> TransferCriteria { get; init; } = new List<StoredTransferCriterion>();
 
     public virtual IList<StoredLogbookCriteria> LogbookCriteria { get; set; } = new List<StoredLogbookCriteria> { StoredLogbookCriteria.Universal };
+    public virtual IList<StoredExpectation> Expectations { get; set; } = new List<StoredExpectation>();
 }

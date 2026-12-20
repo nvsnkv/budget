@@ -23,6 +23,7 @@ public static class EfCorePersistenceExtensions
             .AddTransient<IStreamingOperationRepository, OperationsRepository>()
             .AddTransient<IOwnersRepository, OwnersRepository>()
             .AddTransient<ITransfersRepository, TransfersRepository>()
+            .AddTransient<IForecastSnapshotsRepository, ForecastSnapshotsRepository>()
             .AddTransient<IDbMigrator, PostgreSqlDbMigrator<BudgetContext>>()
             .AddTransient<IDbConnectionInfo>(s => new DbConnectionInfo(s.GetRequiredService<BudgetContext>()));
 

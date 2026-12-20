@@ -1,0 +1,135 @@
+<div class="snapshots-page">
+  <div class="snapshots-card">
+    <div class="page-header">
+      <a
+        routerLink="/budget/{{ budgetId() }}/operations/forecast"
+        tuiButton
+        type="button"
+        appearance="flat"
+        size="s"
+        class="back-link"
+        data-testid="back-to-forecast">
+        ← {{ 'forecastSnapshots.backToForecast' | translate }}
+      </a>
+      <h2 tuiTitle size="l">{{ 'forecastSnapshots.pageTitle' | translate }}</h2>
+      <p class="section-subtitle">{{ 'forecastSnapshots.subtitle' | translate }}</p>
+    </div>
+
+    <tui-loader [overlay]="true" [loading]="isLoading()">
+    @if (snapshots().length === 0) {
+      <div class="empty-state">{{ 'forecastSnapshots.emptyState' | translate }}</div>
+    } @else {
+      <ul class="snapshots-list" data-testid="snapshots-list">
+        @for (snapshot of snapshots(); track snapshot.id) {
+          <li class="snapshot-item">
+            <div class="snapshot-info">
+              <strong class="snapshot-name">{{ snapshot.name }}</strong>
+              <span class="snapshot-meta">
+                {{ snapshot.createdAt | dateFormat }} · {{ windowLabel(snapshot) }}
+              </span>
+            </div>
+            <div class="snapshot-actions">
+              <button
+                tuiButton
+                type="button"
+                appearance="secondary"
+                size="s"
+                [disabled]="comparisonLoading()"
+                (click)="compareSnapshot(snapshot)">
+                {{ 'forecastSnapshots.compare' | translate }}
+              </button>
+              <button
+                tuiButton
+                type="button"
+                appearance="destructive"
+                size="s"
+                (click)="deleteSnapshot(snapshot)">
+                {{ 'common.delete' | translate }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </tui-loader>
+
+  @if (comparisonLoading()) {
+    <tui-loader [loading]="true">
+      <div class="loading-placeholder">{{ 'common.loading' | translate }}</div>
+    </tui-loader>
+  }
+
+  @if (comparison(); as comparison) {
+    <div class="comparison-section" data-testid="snapshot-comparison">
+      <h4 tuiTitle size="s">
+        {{ 'forecastSnapshots.comparisonTitle' | translate: { name: comparingSnapshotName() } }}
+      </h4>
+
+      @if (comparison.warnings?.length) {
+        <div class="comparison-warnings" data-testid="comparison-warnings">
+          @for (warning of comparison.warnings; track $index) {
+            <div class="warning-item">{{ warning.message }}</div>
+          }
+        </div>
+      }
+
+      @if (comparison.rows.length === 0 || comparisonRanges().length === 0) {
+        <div class="empty-state">{{ 'forecastSnapshots.comparisonEmpty' | translate }}</div>
+      } @else {
+        <p class="comparison-legend">{{ 'forecastSnapshots.legend' | translate }}</p>
+
+        <div class="comparison-table-container">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th class="criteria-column">{{ 'forecastView.category' | translate }}</th>
+                @for (range of comparisonRanges(); track range.name) {
+                  <th class="range-column" [title]="(range.from | dateFormat) + ' - ' + (range.till | dateFormat)">
+                    {{ range.name }}
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of comparison.rows; track row.description) {
+                <tr class="comparison-row">
+                  <td class="criteria-cell">{{ row.description }}</td>
+                  @for (cell of row.cells; track $index) {
+                    <td class="comparison-cell"
+                        [class.mismatch]="cellState(cell) === 'mismatch'"
+                        [class.matched]="cellState(cell) === 'matched'"
+                        data-testid="comparison-cell">
+                      <div class="cell-line">
+                        <span class="line-label">{{ 'forecastSnapshots.expected' | translate }}</span>
+                        <span class="line-values">
+                          {{ cell.previousExpected ? (cell.previousExpected.value | currencyFormat) : '—' }}
+                          →
+                          {{ cell.currentExpected ? (cell.currentExpected.value | currencyFormat) : '—' }}
+                        </span>
+                      </div>
+                      <div class="cell-line">
+                        <span class="line-label">{{ 'forecastSnapshots.actual' | translate }}</span>
+                        <span class="line-values">
+                          {{ cell.previousActual ? (cell.previousActual.value | currencyFormat) : '—' }}
+                          →
+                          {{ cell.currentActual ? (cell.currentActual.value | currencyFormat) : '—' }}
+                        </span>
+                        @if (cell.actualDrift; as drift) {
+                          <span class="drift-value">
+                            {{ 'forecastSnapshots.drift' | translate }}:
+                            {{ drift.value | currencyFormat }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+  </div>
+</div>

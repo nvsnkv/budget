@@ -48,6 +48,22 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
+  it('should switch the tuiTheme attribute when toggling the theme', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement.querySelector('tui-root');
+    expect(root.getAttribute('tuiTheme')).toBeNull();
+
+    fixture.componentInstance.toggleTheme();
+    fixture.detectChanges();
+    expect(root.getAttribute('tuiTheme')).toBe('dark');
+
+    fixture.componentInstance.toggleTheme();
+    fixture.detectChanges();
+    expect(root.getAttribute('tuiTheme')).toBeNull();
+  });
+
   it(`should have the 'budget-client' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;

@@ -2,6 +2,7 @@ using AutoFixture;
 using NVs.Budget.Application.Contracts.Criteria;
 using NVs.Budget.Application.Contracts.Entities.Accounting;
 using NVs.Budget.Domain.Entities.Budgets;
+using NVs.Budget.Domain.Entities.Forecasting;
 using NVs.Budget.Utilities.Testing;
 
 namespace NVs.Budget.Application.Tests;
@@ -27,6 +28,7 @@ internal class ReckonerTestData
         var fixture = new Fixture() { Customizations = { new ReadableExpressionsBuilder() }};
         fixture.Inject(LogbookCriteria.Universal);
         fixture.Inject<IEnumerable<LogbookCriteria>>([LogbookCriteria.Universal]);
+        fixture.Inject<IEnumerable<Expectation>>([]);
         OwnedBudgets = fixture
             .CreateMany<TrackedBudget>()
             .Take(ownedBudgetsCount)

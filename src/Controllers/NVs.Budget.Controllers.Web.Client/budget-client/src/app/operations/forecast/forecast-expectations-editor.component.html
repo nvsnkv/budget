@@ -1,0 +1,201 @@
+<section class="expectations-section">
+  <div class="section-header-main">
+    <div>
+      <h3 tuiTitle size="m">{{ 'forecastExpectations.title' | translate }}</h3>
+      <p class="section-subtitle">{{ 'forecastExpectations.subtitle' | translate }}</p>
+    </div>
+    <button
+      tuiButton
+      type="button"
+      appearance="primary"
+      size="m"
+      [disabled]="!hasEdits() || saving() || isLoading()"
+      (click)="save()"
+      data-testid="expectation-save">
+      {{ 'common.save' | translate }}
+    </button>
+  </div>
+
+  <div class="generator-grid">
+    <div class="date-field">
+      <tui-textfield>
+        <label tuiLabel>{{ 'transfersList.fromDate' | translate }}</label>
+        <input tuiInput type="date" [(ngModel)]="windowFrom" [ngModelOptions]="{ standalone: true }" data-testid="span-window-from" />
+      </tui-textfield>
+    </div>
+
+    <div class="date-field">
+      <tui-textfield>
+        <label tuiLabel>{{ 'transfersList.tillDate' | translate }}</label>
+        <input tuiInput type="date" [(ngModel)]="windowTill" [ngModelOptions]="{ standalone: true }" data-testid="span-window-till" />
+      </tui-textfield>
+    </div>
+
+    <div class="cron-field">
+      <div class="section-header">
+        <label tuiLabel>{{ 'forecastView.cronExpression' | translate }}</label>
+        <label class="mode-toggle" tuiLabel>
+          <input
+            tuiCheckbox
+            type="checkbox"
+            [(ngModel)]="useCronPresets"
+            [ngModelOptions]="{ standalone: true }"
+          />
+          {{ 'forecastView.usePresets' | translate }}
+        </label>
+      </div>
+
+      @if (!useCronPresets) {
+        <tui-textfield>
+          <input
+            tuiInput
+            type="text"
+            [(ngModel)]="cronExpression"
+            [ngModelOptions]="{ standalone: true }"
+            [placeholder]="'forecastView.cronPlaceholder' | translate"
+          />
+        </tui-textfield>
+        <app-examples-section
+          [examples]="cronExamples()"
+          [expanded]="false"
+          [title]="'examples.commonTitle' | translate">
+        </app-examples-section>
+      } @else {
+        <div class="preset-buttons">
+          <button
+            tuiButton
+            type="button"
+            [appearance]="selectedCronPreset === 'monthly' ? 'primary' : 'secondary'"
+            size="s"
+            (click)="setCronPreset('monthly')">
+            {{ 'forecastView.monthly' | translate }}
+          </button>
+          <button
+            tuiButton
+            type="button"
+            [appearance]="selectedCronPreset === 'yearly' ? 'primary' : 'secondary'"
+            size="s"
+            (click)="setCronPreset('yearly')">
+            {{ 'forecastView.yearly' | translate }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      [disabled]="!canGenerate() || generating()"
+      (click)="generateColumns()"
+      data-testid="expectation-generate">
+      {{ 'forecastExpectations.generateSpans' | translate }}
+    </button>
+  </div>
+
+  <tui-loader [overlay]="true" [loading]="isLoading()">
+    @if (columns().length === 0) {
+      <div class="empty-state">{{ 'forecastExpectations.spansRequired' | translate }}</div>
+    } @else {
+      <div class="matrix-container" data-testid="expectations-matrix">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="criteria-column">{{ 'forecastView.category' | translate }}</th>
+              @for (column of columns(); track column.from + column.till) {
+                <th class="range-column" [title]="column.from + ' - ' + column.till">
+                  {{ column.name }}
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (treeRow of displayRows(); track treeRow.description) {
+              <tr class="tree-row" [class.expectation-row]="treeRow.row !== null" [attr.data-level]="treeRow.level">
+                <td class="criteria-cell" [style.padding-left.rem]="treeRow.level * 1.5">
+                  @if (treeRow.row; as row) {
+                    <div class="row-header">
+                      <strong class="row-target" [title]="treeRow.label">{{ lastSegment(treeRow.label) }}</strong>
+                      <div class="row-controls">
+                        <input
+                          class="row-note"
+                          type="text"
+                          [(ngModel)]="row.note"
+                          [ngModelOptions]="{ standalone: true }"
+                          [placeholder]="'forecastExpectations.notePlaceholder' | translate"
+                        />
+                        <select
+                          class="tui-select row-currency"
+                          [(ngModel)]="row.currency"
+                          [ngModelOptions]="{ standalone: true }"
+                          [attr.aria-label]="'manualImport.currency' | translate">
+                          @for (currency of currencies; track currency) {
+                            <option [value]="currency">{{ currency }}</option>
+                          }
+                        </select>
+                        <button
+                          tuiButton
+                          type="button"
+                          appearance="destructive"
+                          size="s"
+                          (click)="removeRow(row)"
+                          data-testid="expectation-remove-row">
+                          {{ 'common.delete' | translate }}
+                        </button>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="row-header plain">
+                      <span class="row-target muted" [title]="treeRow.label">{{ lastSegment(treeRow.label) }}</span>
+                      <button
+                        tuiButton
+                        type="button"
+                        appearance="secondary"
+                        size="s"
+                        (click)="addTarget(treeRow)"
+                        data-testid="expectation-add-row">
+                        {{ 'forecastExpectations.addTarget' | translate }}
+                      </button>
+                    </div>
+                  }
+                </td>
+                @for (column of columns(); track column.from + column.till; let columnIndex = $index) {
+                  <td class="cell">
+                    @if (treeRow.row; as row) {
+                      <div class="cell-content">
+                        <!-- Plain inputs with explicit value/event wiring: Taiga's tuiInput needs a
+                             textfield host, and ngModel writes proved unreliable for these dynamic
+                             per-column cells. -->
+                        <input
+                          class="cell-input amount"
+                          type="number"
+                          step="any"
+                          lang="en"
+                          [value]="row.cells[columnIndex].amount ?? ''"
+                          (input)="setCellAmount(row, columnIndex, $event)"
+                          data-testid="span-amount" />
+                        <input
+                          class="cell-input tolerance"
+                          type="number"
+                          step="any"
+                          min="0"
+                          lang="en"
+                          [value]="row.cells[columnIndex].tolerance ?? ''"
+                          (input)="setCellTolerance(row, columnIndex, $event)"
+                          [attr.aria-label]="'forecastExpectations.tolerance' | translate"
+                          data-testid="span-tolerance" />
+                      </div>
+                    } @else {
+                      <span class="empty-cell">—</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </tui-loader>
+</section>
