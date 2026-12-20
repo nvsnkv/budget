@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
-import { TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle } from '@taiga-ui/core';
+import { FormsModule } from '@angular/forms';
+import { TuiButton, TuiCheckbox, TuiInput, TuiLabel, TuiLoader, TuiTitle } from '@taiga-ui/core';
 import { NotificationService } from '../shared/notification.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { TranslatePluralPipe } from '../../i18n/translate-plural.pipe';
 import { ExamplesSectionComponent } from '../shared/components/examples-section/examples-section.component';
 import { CriteriaExample } from '../shared/models/example.interface';
 import { ForecastApiService } from './forecast-api.service';
-import { ExpectationModel, ExpectedSpanModel, NamedRangeResponse } from './models';
+import { ExpectationModel, NamedRangeResponse } from './models';
 
 /** An expectation target: a logbook criterion (any tree level) with its path for display. */
 export interface CriterionTarget {
@@ -16,25 +15,50 @@ export interface CriterionTarget {
   label: string;
 }
 
+/** One editable cell of the matrix: the expected amount and tolerance for one (row, column). */
+export interface SpanCell {
+  from: string;
+  till: string;
+  amount: number | null;
+  tolerance: number | null;
+}
+
+/** An expectation row of the matrix. */
+export interface EditorRow {
+  target: string;
+  label: string;
+  level: number;
+  note: string;
+  currency: string;
+  cells: SpanCell[];
+}
+
+/** A tree row for display: either an editable expectation row or a plain criterion. */
+export interface DisplayRow {
+  description: string;
+  label: string;
+  level: number;
+  row: EditorRow | null;
+}
+
 /**
- * Manages the budget expectations: lists them, and provides an add/edit flow
- * where spans are generated from a window + cron expression (server-side
- * expansion) and each span gets its own amount and tolerance.
+ * Manages the budget expectations as a logbook-like matrix: criteria tree rows x
+ * generated span columns, with the expected amount and tolerance typed directly
+ * into the cells. Saving replaces the whole expectations list.
  */
 @Component({
   selector: 'app-forecast-expectations-editor',
   standalone: true,
   imports: [
     FormsModule,
-    ReactiveFormsModule,
     TuiButton,
+    TuiCheckbox,
     TuiInput,
     TuiLabel,
     TuiLoader,
     TuiTitle,
     ExamplesSectionComponent,
-    TranslatePipe,
-    TranslatePluralPipe
+    TranslatePipe
   ],
   templateUrl: './forecast-expectations-editor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,7 +66,6 @@ export interface CriterionTarget {
 })
 export class ForecastExpectationsEditorComponent {
   private readonly api = inject(ForecastApiService);
-  private readonly fb = inject(FormBuilder);
   private readonly notifications = inject(NotificationService);
   private readonly i18n = inject(I18nService);
 
@@ -50,21 +73,22 @@ export class ForecastExpectationsEditorComponent {
   /** Logbook criteria (including nested ones) that are valid expectation targets. */
   readonly criteriaTargets = input<CriterionTarget[]>([]);
   readonly defaultCurrency = input('RUB');
-  /** View window (YYYY-MM-DD) the editor pre-populates when adding a new expectation. */
+  /** View window (YYYY-MM-DD) the editor pre-populates its column generator with. */
   readonly initialFrom = input('');
   readonly initialTill = input('');
 
   readonly isLoading = signal(false);
   readonly saving = signal(false);
   readonly generating = signal(false);
-  readonly expectations = signal<ExpectationModel[]>([]);
-  /** Index of the expectation being edited; null while adding. */
-  readonly editingIndex = signal<number | null>(null);
-  readonly editorActive = signal(false);
+  readonly columns = signal<NamedRangeResponse[]>([]);
+  readonly rows = signal<EditorRow[]>([]);
 
   readonly currencies: string[] = ['RUB', 'USD', 'EUR'];
+  windowFrom = '';
+  windowTill = '';
   useCronPresets = true;
   selectedCronPreset: 'monthly' | 'yearly' = 'monthly';
+  cronExpression = '0 0 1 * *';
 
   private budgetVersion: string | null = null;
 
@@ -76,98 +100,78 @@ export class ForecastExpectationsEditorComponent {
     { label: this.i18n.translate('examples.cronQuarterly'), code: '0 0 1 1,4,7,10 *' }
   ]);
 
-  readonly form: FormGroup = this.fb.group({
-    targetCriterion: ['', Validators.required],
-    note: [''],
-    currency: ['RUB', Validators.required],
-    windowFrom: ['', Validators.required],
-    windowTill: ['', Validators.required],
-    cronExpression: ['0 0 1 * *'],
-    spans: this.fb.array([], [atLeastOneSpan])
+  /** Tree rows in criteria order; expectations without a matching criterion go last (orphans). */
+  readonly displayRows = computed<DisplayRow[]>(() => {
+    const rowsByTarget = new Map(this.rows().map(row => [row.target.toLowerCase(), row]));
+    const display: DisplayRow[] = [];
+    const matched = new Set<string>();
+
+    for (const target of this.criteriaTargets()) {
+      const row = rowsByTarget.get(target.description.toLowerCase()) ?? null;
+      if (row) {
+        matched.add(row.target.toLowerCase());
+      }
+      display.push({ description: target.description, label: target.label, level: depthOf(target.label), row });
+    }
+
+    for (const row of this.rows()) {
+      if (!matched.has(row.target.toLowerCase())) {
+        display.push({ description: row.target, label: row.label, level: row.level, row });
+      }
+    }
+
+    return display;
   });
 
+  readonly canGenerate = computed(() => !!this.windowFrom && !!this.windowTill);
+  readonly hasEdits = computed(() => this.rows().some(row => row.cells.some(cell => cell.amount !== null)));
+
   ngOnInit(): void {
+    this.windowFrom = this.initialFrom() || '';
+    this.windowTill = this.initialTill() || '';
     this.loadExpectations();
   }
 
-  get spansArray(): FormArray {
-    return this.form.get('spans') as FormArray;
-  }
-
-  get canGenerateSpans(): boolean {
-    return this.form.get('windowFrom')?.valid === true && this.form.get('windowTill')?.valid === true;
-  }
-
-  protected startAdd(): void {
-    this.editingIndex.set(null);
-    this.editorActive.set(true);
-    this.spansArray.clear();
-    this.form.reset({
-      targetCriterion: this.criteriaTargets()[0]?.description ?? '',
-      note: '',
-      currency: this.defaultCurrency(),
-      windowFrom: this.initialFrom() || '',
-      windowTill: this.initialTill() || '',
-      cronExpression: '0 0 1 * *'
-    });
-    this.useCronPresets = true;
-    this.selectedCronPreset = 'monthly';
-  }
-
-  protected startEdit(index: number): void {
-    const expectation = this.expectations()[index];
-    if (!expectation) {
-      return;
-    }
-
-    this.editingIndex.set(index);
-    this.editorActive.set(true);
-    this.spansArray.clear();
-    for (const span of expectation.spans ?? []) {
-      this.spansArray.push(this.createSpanGroup(span.from, span.till, span.amount.value, span.tolerance));
-    }
-
-    const first = expectation.spans?.[0];
-    const last = expectation.spans?.[expectation.spans.length - 1];
-    this.form.reset({
-      targetCriterion: expectation.targetCriterion,
-      note: expectation.note ?? '',
-      currency: first?.amount.currencyCode ?? this.defaultCurrency(),
-      windowFrom: first ? first.from.slice(0, 10) : '',
-      windowTill: last ? last.till.slice(0, 10) : '',
-      cronExpression: this.form.get('cronExpression')?.value ?? '0 0 1 * *'
-    });
-  }
-
-  protected cancelEdit(): void {
-    this.editorActive.set(false);
-    this.editingIndex.set(null);
-    this.spansArray.clear();
-  }
-
-  protected setCronPreset(type: 'monthly' | 'yearly'): void {
-    this.form.get('cronExpression')?.setValue(type === 'monthly' ? '0 0 1 * *' : '0 0 1 1 *');
+  setCronPreset(type: 'monthly' | 'yearly'): void {
+    this.cronExpression = type === 'monthly' ? '0 0 1 * *' : '0 0 1 1 *';
     this.selectedCronPreset = type;
   }
 
-  /**
-   * Expands the window + cron into concrete ranges (server-side) and renders
-   * one amount + tolerance row per range. Prefills from the expectation's
-   * existing span with the same bounds, cascading the previous row's values.
-   */
-  protected generateSpans(): void {
-    const from = this.form.get('windowFrom')?.value;
-    const till = this.form.get('windowTill')?.value;
-    const cronExpression = this.form.get('cronExpression')?.value;
-    if (!from || !till) {
+  addTarget(target: DisplayRow): void {
+    if (target.row) {
+      return;
+    }
+
+    this.rows.update(rows => [...rows, {
+      target: target.description,
+      label: target.label,
+      level: target.level,
+      note: '',
+      currency: this.defaultCurrency(),
+      cells: this.columns().map(column => ({ from: column.from, till: column.till, amount: null, tolerance: null }))
+    }]);
+  }
+
+  removeRow(row: EditorRow): void {
+    const message = this.i18n.translate('forecastExpectations.deleteConfirmation', { target: row.target });
+    this.notifications.confirm(message).subscribe(confirmed => {
+      if (!confirmed) {
+        return;
+      }
+      this.rows.update(rows => rows.filter(candidate => candidate !== row));
+    });
+  }
+
+  generateColumns(): void {
+    if (!this.canGenerate() || this.generating()) {
       return;
     }
 
     this.generating.set(true);
-    this.api.getRanges(this.budgetId(), asUtcStart(from), asUtcExclusiveEnd(till), cronExpression || undefined).subscribe({
+    this.api.getRanges(this.budgetId(), asUtcStart(this.windowFrom), asUtcExclusiveEnd(this.windowTill), this.cronExpression || undefined).subscribe({
       next: ranges => {
         this.generating.set(false);
-        this.buildSpanRows(ranges ?? []);
+        this.setColumns(ranges ?? []);
       },
       error: error => {
         this.generating.set(false);
@@ -178,34 +182,36 @@ export class ForecastExpectationsEditorComponent {
   }
 
   /**
-   * Copies the edited row's values into the pristine rows below it, so the
+   * Copies the edited cell's values into the pristine cells to its right, so the
    * "previous span's values" prefill keeps working while typing.
    */
-  protected onSpanInput(index: number): void {
-    const source = this.spansArray.at(index);
-    const amount = source.get('amount')?.value;
-    const tolerance = source.get('tolerance')?.value;
-
-    for (let i = index + 1; i < this.spansArray.length; i++) {
-      const target = this.spansArray.at(i);
-      const amountControl = target.get('amount');
-      const toleranceControl = target.get('tolerance');
-      if (amountControl?.pristine) {
-        amountControl.setValue(amount, { emitEvent: false });
+  private cascade(row: EditorRow, cellIndex: number): void {
+    const source = row.cells[cellIndex];
+    for (let i = cellIndex + 1; i < row.cells.length; i++) {
+      const target = row.cells[i];
+      if (target.amount === null) {
+        target.amount = source.amount;
       }
-      if (toleranceControl?.pristine) {
-        toleranceControl.setValue(tolerance, { emitEvent: false });
+      if (target.tolerance === null || target.tolerance === 0) {
+        target.tolerance = source.tolerance;
       }
     }
   }
 
-  protected spanRangeLabel(index: number): string {
-    const group = this.spansArray.at(index);
-    return `${shortDate(group.get('from')?.value)} — ${shortDate(group.get('till')?.value)}`;
+  setCellAmount(row: EditorRow, cellIndex: number, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    row.cells[cellIndex].amount = value === '' ? null : Number(value);
+    this.cascade(row, cellIndex);
   }
 
-  protected save(): void {
-    if (this.form.invalid || this.saving()) {
+  setCellTolerance(row: EditorRow, cellIndex: number, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    row.cells[cellIndex].tolerance = value === '' ? null : Number(value);
+    this.cascade(row, cellIndex);
+  }
+
+  save(): void {
+    if (this.saving()) {
       return;
     }
     if (this.budgetVersion === null) {
@@ -213,53 +219,29 @@ export class ForecastExpectationsEditorComponent {
       return;
     }
 
-    const model = this.buildExpectationFromForm();
-    const list = [...this.expectations()];
-    const index = this.editingIndex();
-    if (index === null) {
-      list.push(model);
-    } else {
-      list[index] = model;
-    }
-
-    this.saveList(list);
-  }
-
-  protected removeExpectation(index: number): void {
-    const expectation = this.expectations()[index];
-    if (!expectation) {
-      return;
-    }
-
-    const message = this.i18n.translate('forecastExpectations.deleteConfirmation', { target: expectation.targetCriterion });
-    this.notifications.confirm(message).subscribe(confirmed => {
-      if (!confirmed) {
-        return;
-      }
-
-      if (this.editingIndex() === index) {
-        this.cancelEdit();
-      }
-      const list = this.expectations().filter((_, i) => i !== index);
-      this.saveList(list);
-    });
-  }
-
-  private saveList(list: ExpectationModel[]): void {
-    if (this.budgetVersion === null) {
-      this.notifications.showError(this.i18n.translate('forecastExpectations.versionNotLoaded')).subscribe();
-      return;
-    }
+    const expectations = this.rows()
+      .map(row => ({
+        targetCriterion: row.target,
+        note: row.note || null,
+        spans: row.cells
+          .filter(cell => cell.amount !== null)
+          .map(cell => ({
+            from: cell.from,
+            till: cell.till,
+            amount: { value: cell.amount as number, currencyCode: row.currency },
+            tolerance: cell.tolerance ?? 0
+          }))
+      }))
+      .filter(expectation => expectation.spans.length > 0);
 
     this.saving.set(true);
     this.api.updateExpectations(this.budgetId(), {
       budgetId: this.budgetId(),
       version: this.budgetVersion,
-      expectations: list
+      expectations
     }).subscribe({
       next: () => {
         this.saving.set(false);
-        this.cancelEdit();
         this.notifications.showSuccess(this.i18n.translate('forecastExpectations.savedSuccess')).subscribe();
         this.loadExpectations();
       },
@@ -271,13 +253,50 @@ export class ForecastExpectationsEditorComponent {
     });
   }
 
+  private setColumns(ranges: NamedRangeResponse[]): void {
+    this.columns.set(ranges);
+
+    this.rows.update(rows => rows.map(row => {
+      // Seed for empty cells: the chronologically last known value of the row,
+      // so freshly generated columns start from the row's latest expectation.
+      const filled = row.cells.filter(cell => cell.amount !== null);
+      let amount: number | null = filled.length > 0 ? filled[filled.length - 1].amount : null;
+      let tolerance: number | null = filled.length > 0 ? filled[filled.length - 1].tolerance : null;
+
+      const cells = ranges.map(range => {
+        const existing = row.cells.find(cell => cell.from === range.from && cell.till === range.till);
+        if (existing && existing.amount !== null) {
+          amount = existing.amount;
+          tolerance = existing.tolerance;
+          return { ...existing };
+        }
+        return { from: range.from, till: range.till, amount, tolerance };
+      });
+
+      return { ...row, cells };
+    }));
+  }
+
   private loadExpectations(): void {
     this.isLoading.set(true);
     this.api.getExpectations(this.budgetId()).subscribe({
       next: response => {
         this.isLoading.set(false);
         this.budgetVersion = response.version;
-        this.expectations.set(response.expectations ?? []);
+        this.rows.set(this.toRows(response.expectations ?? []));
+
+        // keep the cells aligned with the visible columns; derive them from the
+        // stored spans when no columns have been generated yet
+        if (this.columns().length > 0) {
+          this.setColumns(this.columns());
+        } else {
+          const bounds = (response.expectations ?? [])
+            .flatMap(expectation => expectation.spans ?? [])
+            .map(span => ({ from: span.from, till: span.till }));
+          if (bounds.length > 0) {
+            this.setColumns(dedupeBounds(bounds));
+          }
+        }
       },
       error: error => {
         this.isLoading.set(false);
@@ -287,65 +306,48 @@ export class ForecastExpectationsEditorComponent {
     });
   }
 
-  private buildSpanRows(ranges: NamedRangeResponse[]): void {
-    this.spansArray.clear();
-
-    const editing = this.editingIndex() !== null ? this.expectations()[this.editingIndex()!] ?? null : null;
-    // Seed for rows without an exact bounds match: the chronologically last existing span.
-    let amount = editing?.spans?.[editing.spans.length - 1]?.amount.value ?? null;
-    let tolerance = editing?.spans?.[editing.spans.length - 1]?.tolerance ?? 0;
-
-    for (const range of ranges) {
-      const existing = editing?.spans?.find(span => sameBounds(span, range));
-      if (existing) {
-        amount = existing.amount.value;
-        tolerance = existing.tolerance;
-      }
-
-      this.spansArray.push(this.createSpanGroup(range.from, range.till, amount, tolerance));
-    }
+  protected lastSegment(label: string): string {
+    return label.split(' — ').pop() ?? label;
   }
 
-  private createSpanGroup(from: string, till: string, amount: number | null, tolerance: number | null): FormGroup {
-    return this.fb.group({
-      from: [from],
-      till: [till],
-      amount: [amount, Validators.required],
-      tolerance: [tolerance ?? 0, Validators.min(0)]
+  private toRows(expectations: ExpectationModel[]): EditorRow[] {
+    const labels = new Map(this.criteriaTargets().map(target => [target.description.toLowerCase(), target.label]));
+
+    return expectations.map(expectation => {
+      const label = labels.get(expectation.targetCriterion.toLowerCase()) ?? expectation.targetCriterion;
+      return {
+        target: expectation.targetCriterion,
+        label,
+        level: depthOf(label),
+        note: expectation.note ?? '',
+        currency: expectation.spans?.[0]?.amount.currencyCode ?? this.defaultCurrency(),
+        cells: (expectation.spans ?? []).map(span => ({
+          from: span.from,
+          till: span.till,
+          amount: span.amount.value,
+          tolerance: span.tolerance
+        }))
+      };
     });
   }
+}
 
-  private buildExpectationFromForm(): ExpectationModel {
-    const currency = this.form.get('currency')?.value;
-    const note = this.form.get('note')?.value;
+function depthOf(label: string): number {
+  return Math.max(0, label.split(' — ').length - 1);
+}
 
-    const spans: ExpectedSpanModel[] = this.spansArray.controls.map(control => ({
-      from: control.get('from')?.value,
-      till: control.get('till')?.value,
-      amount: { value: control.get('amount')?.value, currencyCode: currency },
-      tolerance: control.get('tolerance')?.value ?? 0
-    }));
-
-    return {
-      targetCriterion: this.form.get('targetCriterion')?.value,
-      note: note || null,
-      spans
-    };
+function dedupeBounds(bounds: { from: string; till: string }[]): NamedRangeResponse[] {
+  const seen = new Set<string>();
+  const ranges: NamedRangeResponse[] = [];
+  for (const bound of bounds.sort((left, right) => left.from.localeCompare(right.from))) {
+    const key = `${bound.from}|${bound.till}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    ranges.push({ name: bound.from.slice(0, 10), from: bound.from, till: bound.till });
   }
-}
-
-function atLeastOneSpan(control: AbstractControl): ValidationErrors | null {
-  const array = control as FormArray;
-  return array && array.length > 0 ? null : { noSpans: true };
-}
-
-function sameBounds(span: ExpectedSpanModel, range: NamedRangeResponse): boolean {
-  return Date.parse(span.from) === Date.parse(range.from)
-    && Date.parse(span.till) === Date.parse(range.till);
-}
-
-function shortDate(iso: string | null | undefined): string {
-  return iso ? iso.slice(0, 10) : '';
+  return ranges;
 }
 
 function asUtcStart(dateStr: string): Date {
