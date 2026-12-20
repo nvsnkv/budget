@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { provideTaiga } from '@taiga-ui/core';
 
 import { ForecastSnapshotsComponent } from './forecast-snapshots.component';
@@ -99,6 +100,7 @@ describe('ForecastSnapshotsComponent', () => {
       imports: [ForecastSnapshotsComponent],
       providers: [
         provideTaiga(),
+        provideRouter([]),
         { provide: ForecastApiService, useValue: forecastApiMock },
         { provide: NotificationService, useValue: notificationMock }
       ]
@@ -106,14 +108,13 @@ describe('ForecastSnapshotsComponent', () => {
 
     fixture = TestBed.createComponent(ForecastSnapshotsComponent);
     fixture.componentRef.setInput('budgetId', 'b-1');
-    fixture.componentRef.setInput('filters', {
-      from: '2026-01-01T00:00:00.000Z',
-      till: '2026-12-31T00:00:00.000Z',
-      cronExpression: '0 0 1 * *',
-      logbookCriteria: 'Expenses',
-      outputCurrency: 'RUB'
-    });
     fixture.detectChanges();
+  });
+
+  it('should link back to the forecast screen', () => {
+    const back = fixture.nativeElement.querySelector('[data-testid="back-to-forecast"]') as HTMLAnchorElement;
+    expect(back).not.toBeNull();
+    expect(back.getAttribute('href')).toContain('/budget/b-1/operations/forecast');
   });
 
   it('should create and list snapshots', () => {
@@ -184,25 +185,4 @@ describe('ForecastSnapshotsComponent', () => {
     expect(headers.map(th => th.textContent?.trim())).toEqual(['Category', '01/01', '01/02', '01/03']);
   });
 
-  it('should save a snapshot with the current view filters', () => {
-    const nameInput = fixture.nativeElement.querySelector('[data-testid="snapshot-name-input"]') as HTMLInputElement;
-    nameInput.value = 'Year end';
-    nameInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    const saveButton = fixture.nativeElement.querySelector('[data-testid="snapshot-save-button"]') as HTMLButtonElement;
-    expect(saveButton.disabled).toBe(false);
-    saveButton.click();
-    fixture.detectChanges();
-
-    expect(forecastApiMock['saveSnapshot']).toHaveBeenCalledWith('b-1', {
-      name: 'Year end',
-      from: '2026-01-01T00:00:00.000Z',
-      till: '2026-12-31T00:00:00.000Z',
-      cronExpression: '0 0 1 * *',
-      logbookCriteria: 'Expenses',
-      outputCurrency: 'RUB'
-    });
-    expect(notificationMock['showSuccess']).toHaveBeenCalled();
-  });
 });

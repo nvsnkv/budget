@@ -257,18 +257,18 @@ tr.criteria-row:hover .criteria-cell {
   text-align: right;
 
   &.mismatch {
-    background: var(--tui-error-bg, #fdecea);
-    border-left: 3px solid var(--tui-error-fill, #c62828);
+    background: var(--tui-background-negative);
+    border-left: 3px solid var(--tui-status-negative);
 
     .sum-value {
-      color: var(--tui-error-fill, #c62828);
+      color: var(--tui-status-negative);
       font-weight: 700;
     }
   }
 
   &.matched {
-    background: var(--tui-success-bg, #e8f5e9);
-    border-left: 3px solid var(--tui-success-fill, #2e7d32);
+    background: var(--tui-background-positive);
+    border-left: 3px solid var(--tui-status-positive);
   }
 }
 
@@ -292,11 +292,11 @@ tr.criteria-row:hover .criteria-cell {
   font-size: 1rem;
 
   &.positive {
-    color: var(--tui-success-fill, #2e7d32);
+    color: var(--tui-status-positive);
   }
 
   &.negative {
-    color: var(--tui-error-fill, #c62828);
+    color: var(--tui-status-negative);
   }
 }
 
@@ -321,12 +321,12 @@ tr.criteria-row:hover .criteria-cell {
   margin-top: 2rem;
   padding: 1.5rem;
   background: var(--tui-background-neutral-1);
-  border-left: 4px solid var(--tui-warning-fill, #f57f17);
+  border-left: 4px solid var(--tui-status-warning);
   border-radius: 0.5rem;
 
   h4 {
     margin: 0 0 1rem 0;
-    color: var(--tui-warning-fill, #f57f17);
+    color: var(--tui-status-warning);
   }
 }
 
@@ -342,7 +342,7 @@ tr.criteria-row:hover .criteria-cell {
   border-radius: 0.25rem;
   color: var(--tui-text-primary);
   font-size: 0.875rem;
-  border-left: 3px solid var(--tui-warning-fill, #f57f17);
+  border-left: 3px solid var(--tui-status-warning);
 }
 
 .warning-metadata,
@@ -396,4 +396,28 @@ tr.criteria-row:hover .criteria-cell {
   background: var(--tui-background-base);
   border-radius: 0.25rem;
   border-left: 2px solid var(--tui-border-normal);
+}
+
+.snapshots-save-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+
+  .save-field {
+    flex: 1;
+    min-width: 16rem;
+    max-width: 30rem;
+  }
+
+  .all-snapshots-link {
+    text-decoration: none;
+  }
+
+  @media (max-width: 768px) {
+    .save-field {
+      max-width: none;
+    }
+  }
 }

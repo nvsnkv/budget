@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TuiButton, TuiCheckbox, TuiInput, TuiLabel, TuiLoader, TuiTitle } from '@taiga-ui/core';
 import { TuiChevron, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { NotificationService } from '../shared/notification.service';
@@ -16,7 +16,15 @@ import { calendarDateToUtcExclusiveEnd, calendarDateToUtcStart } from '../../sha
 import { ForecastApiService } from './forecast-api.service';
 import { ForecastCellResponse, ForecastResponse, ForecastRowResponse, MoneyResponse, NamedRangeResponse } from './models';
 import { ForecastExpectationsEditorComponent, CriterionTarget } from './forecast-expectations-editor.component';
-import { ForecastSnapshotsComponent, SnapshotViewFilters } from './forecast-snapshots.component';
+
+/** View parameters captured when saving a snapshot of the current forecast screen. */
+export interface SnapshotViewFilters {
+  from?: string;
+  till?: string;
+  cronExpression?: string;
+  logbookCriteria?: string;
+  outputCurrency?: string;
+}
 
 /** A criteria tree row flattened for the matrix table. */
 interface ForecastViewRow {
@@ -49,7 +57,7 @@ interface ForecastViewRow {
     TuiSelect,
     ExamplesSectionComponent,
     ForecastExpectationsEditorComponent,
-    ForecastSnapshotsComponent,
+    RouterLink,
     DateFormatPipe,
     CurrencyFormatPipe,
     TranslatePipe
@@ -142,6 +150,30 @@ export class ForecastViewComponent {
       logbookCriteria: this.selectedLogbookCriteria || undefined,
       outputCurrency: this.outputCurrency || undefined
     };
+  }
+
+  readonly savingSnapshot = signal(false);
+  newSnapshotName = '';
+
+  saveSnapshot(): void {
+    const name = this.newSnapshotName.trim();
+    if (!name || this.savingSnapshot()) {
+      return;
+    }
+
+    this.savingSnapshot.set(true);
+    this.forecastApi.saveSnapshot(this.budgetId, { name, ...this.currentFilters }).subscribe({
+      next: () => {
+        this.savingSnapshot.set(false);
+        this.newSnapshotName = '';
+        this.notificationService.showSuccess(this.i18n.translate('forecastSnapshots.savedSuccess')).subscribe();
+      },
+      error: error => {
+        this.savingSnapshot.set(false);
+        const message = this.notificationService.handleError(error, this.i18n.translate('forecastSnapshots.saveFailed'));
+        this.notificationService.showError(message).subscribe();
+      }
+    });
   }
 
   applyFilters(): void {

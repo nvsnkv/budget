@@ -50,6 +50,9 @@ export class ForecastExpectationsEditorComponent {
   /** Logbook criteria (including nested ones) that are valid expectation targets. */
   readonly criteriaTargets = input<CriterionTarget[]>([]);
   readonly defaultCurrency = input('RUB');
+  /** View window (YYYY-MM-DD) the editor pre-populates when adding a new expectation. */
+  readonly initialFrom = input('');
+  readonly initialTill = input('');
 
   readonly isLoading = signal(false);
   readonly saving = signal(false);
@@ -103,8 +106,8 @@ export class ForecastExpectationsEditorComponent {
       targetCriterion: this.criteriaTargets()[0]?.description ?? '',
       note: '',
       currency: this.defaultCurrency(),
-      windowFrom: '',
-      windowTill: '',
+      windowFrom: this.initialFrom() || '',
+      windowTill: this.initialTill() || '',
       cronExpression: '0 0 1 * *'
     });
     this.useCronPresets = true;

@@ -52,7 +52,7 @@ export const ru: Record<RussianPluralKey<TranslationKey>, string> = {
 
   // ---- Navigation ----
   'nav.logbook': 'журнал',
-  'nav.forecast': 'Прогноз',
+  'nav.forecast': 'прогноз',
   'nav.operations': 'операции',
   'nav.details': 'подробности',
   'nav.taggingCriteria': 'правила тегов',
@@ -550,6 +550,7 @@ export const ru: Record<RussianPluralKey<TranslationKey>, string> = {
 
   // ---- Forecast view screen ----
   'forecastView.title': 'Прогноз',
+  'forecastView.allSnapshots': 'Все снимки',
   'forecastView.hideFilters': 'Скрыть фильтры',
   'forecastView.showFilters': 'Показать фильтры',
   'forecastView.dateRange': 'Диапазон дат',
@@ -612,6 +613,8 @@ export const ru: Record<RussianPluralKey<TranslationKey>, string> = {
 
   // ---- Forecast snapshots ----
   'forecastSnapshots.title': 'Снимки',
+  'forecastSnapshots.pageTitle': 'Снимки прогноза',
+  'forecastSnapshots.backToForecast': 'Вернуться к прогнозу',
   'forecastSnapshots.subtitle': 'сохранённые состояния прогноза для сравнения с текущим',
   'forecastSnapshots.nameLabel': 'Название снимка',
   'forecastSnapshots.namePlaceholder': 'напр., Итоги года',

@@ -282,6 +282,31 @@ describe('ForecastViewComponent', () => {
     ]);
   });
 
+  it('should save a snapshot of the current view', () => {
+    const fixture = createComponent(forecast, {});
+    const nameInput = fixture.nativeElement.querySelector('[data-testid="snapshot-name-input"]') as HTMLInputElement;
+    nameInput.value = 'Year end';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const saveButton = fixture.nativeElement.querySelector('[data-testid="snapshot-save-button"]') as HTMLButtonElement;
+    expect(saveButton.disabled).toBe(false);
+    saveButton.click();
+    fixture.detectChanges();
+
+    expect(forecastApiMock['saveSnapshot']).toHaveBeenCalledWith(
+      fixture.componentInstance.budgetId,
+      expect.objectContaining({ name: 'Year end' })
+    );
+  });
+
+  it('should link to the snapshots page', () => {
+    const fixture = createComponent(forecast, {});
+    const link = fixture.nativeElement.querySelector('[data-testid="all-snapshots-link"]') as HTMLAnchorElement;
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toContain('/operations/forecast/snapshots');
+  });
+
   it('should tolerate cleared dates when building snapshot filters', () => {
     const fixture = createComponent(forecast, {});
     const component = fixture.componentInstance;

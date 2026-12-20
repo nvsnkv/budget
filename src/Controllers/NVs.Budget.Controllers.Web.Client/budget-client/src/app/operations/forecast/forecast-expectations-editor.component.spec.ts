@@ -140,4 +140,13 @@ describe('ForecastExpectationsEditorComponent', () => {
       expectations: expect.any(Array)
     });
   });
+  it('should pre-populate the window from the view dates when adding', () => {
+    fixture.componentRef.setInput('initialFrom', '2026-01-01');
+    fixture.componentRef.setInput('initialTill', '2026-12-31');
+    fixture.detectChanges();
+    click('expectation-add');
+
+    expect(fixture.componentInstance.form.get('windowFrom')?.value).toBe('2026-01-01');
+    expect(fixture.componentInstance.form.get('windowTill')?.value).toBe('2026-12-31');
+  });
 });

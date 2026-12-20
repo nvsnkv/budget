@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { TuiButton, TuiInput, TuiLabel, TuiLoader, TuiTitle } from '@taiga-ui/core';
+import { RouterLink } from '@angular/router';
+import { TuiButton, TuiLoader, TuiTitle } from '@taiga-ui/core';
 import { NotificationService } from '../shared/notification.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -9,27 +9,17 @@ import { CurrencyFormatPipe } from '../shared/pipes/currency-format.pipe';
 import { ForecastApiService } from './forecast-api.service';
 import { ComparisonCellResponse, ForecastComparisonResponse, NamedRangeResponse, SnapshotListItemResponse } from './models';
 
-/** View parameters the parent forecast passes down for saving snapshots. */
-export interface SnapshotViewFilters {
-  from?: string;
-  till?: string;
-  cronExpression?: string;
-  logbookCriteria?: string;
-  outputCurrency?: string;
-}
-
 /**
- * Snapshots of the forecast: save the current view, list stored snapshots,
- * delete them and compare one against the freshly recomputed forecast.
+ * Snapshots of the forecast: list stored snapshots, delete them and compare
+ * one against the freshly recomputed forecast. Saving a snapshot happens on
+ * the forecast screen, which captures the current view parameters.
  */
 @Component({
   selector: 'app-forecast-snapshots',
   standalone: true,
   imports: [
-    FormsModule,
+    RouterLink,
     TuiButton,
-    TuiInput,
-    TuiLabel,
     TuiLoader,
     TuiTitle,
     DateFormatPipe,
@@ -46,16 +36,12 @@ export class ForecastSnapshotsComponent {
   private readonly i18n = inject(I18nService);
 
   readonly budgetId = input.required<string>();
-  readonly filters = input<SnapshotViewFilters | null>(null);
 
   readonly isLoading = signal(false);
-  readonly saving = signal(false);
   readonly snapshots = signal<SnapshotListItemResponse[]>([]);
   readonly comparison = signal<ForecastComparisonResponse | null>(null);
   readonly comparisonLoading = signal(false);
   readonly comparingSnapshotName = signal('');
-
-  newName = '';
 
   /** Range columns of the comparison table; every row shares the stored ranges. */
   readonly comparisonRanges = computed<NamedRangeResponse[]>(() =>
@@ -64,29 +50,6 @@ export class ForecastSnapshotsComponent {
 
   ngOnInit(): void {
     this.loadSnapshots();
-  }
-
-  saveSnapshot(): void {
-    const name = this.newName.trim();
-    const filters = this.filters();
-    if (!name || !filters) {
-      return;
-    }
-
-    this.saving.set(true);
-    this.api.saveSnapshot(this.budgetId(), { name, ...filters }).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.newName = '';
-        this.notifications.showSuccess(this.i18n.translate('forecastSnapshots.savedSuccess')).subscribe();
-        this.loadSnapshots();
-      },
-      error: error => {
-        this.saving.set(false);
-        const message = this.notifications.handleError(error, this.i18n.translate('forecastSnapshots.saveFailed'));
-        this.notifications.showError(message).subscribe();
-      }
-    });
   }
 
   deleteSnapshot(snapshot: SnapshotListItemResponse): void {

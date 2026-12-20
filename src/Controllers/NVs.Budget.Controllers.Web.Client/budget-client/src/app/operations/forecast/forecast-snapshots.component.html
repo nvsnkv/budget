@@ -1,37 +1,21 @@
-<section class="snapshots-section">
-  <div class="section-header-main">
-    <div>
-      <h3 tuiTitle size="m">{{ 'forecastSnapshots.title' | translate }}</h3>
+<div class="snapshots-page">
+  <div class="snapshots-card">
+    <div class="page-header">
+      <a
+        routerLink="/budget/{{ budgetId() }}/operations/forecast"
+        tuiButton
+        type="button"
+        appearance="flat"
+        size="s"
+        class="back-link"
+        data-testid="back-to-forecast">
+        ← {{ 'forecastSnapshots.backToForecast' | translate }}
+      </a>
+      <h2 tuiTitle size="l">{{ 'forecastSnapshots.pageTitle' | translate }}</h2>
       <p class="section-subtitle">{{ 'forecastSnapshots.subtitle' | translate }}</p>
     </div>
-  </div>
 
-  <div class="save-row">
-    <div class="save-field">
-      <tui-textfield>
-        <label tuiLabel>{{ 'forecastSnapshots.nameLabel' | translate }}</label>
-        <input
-          tuiInput
-          type="text"
-          [(ngModel)]="newName"
-          [placeholder]="'forecastSnapshots.namePlaceholder' | translate"
-          data-testid="snapshot-name-input"
-        />
-      </tui-textfield>
-    </div>
-    <button
-      tuiButton
-      type="button"
-      appearance="primary"
-      size="m"
-      [disabled]="!newName.trim() || saving()"
-      (click)="saveSnapshot()"
-      data-testid="snapshot-save-button">
-      {{ 'forecastSnapshots.save' | translate }}
-    </button>
-  </div>
-
-  <tui-loader [overlay]="true" [loading]="isLoading()">
+    <tui-loader [overlay]="true" [loading]="isLoading()">
     @if (snapshots().length === 0) {
       <div class="empty-state">{{ 'forecastSnapshots.emptyState' | translate }}</div>
     } @else {
@@ -147,4 +131,5 @@
       }
     </div>
   }
-</section>
+  </div>
+</div>

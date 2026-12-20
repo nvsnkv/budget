@@ -47,7 +47,7 @@ export const en = {
 
   // ---- Navigation ----
   'nav.logbook': 'logbook',
-  'nav.forecast': 'Forecast',
+  'nav.forecast': 'forecast',
   'nav.operations': 'operations',
   'nav.details': 'details',
   'nav.taggingCriteria': 'tagging criteria',
@@ -521,6 +521,7 @@ export const en = {
 
   // ---- Forecast view screen ----
   'forecastView.title': 'Forecast',
+  'forecastView.allSnapshots': 'All snapshots',
   'forecastView.hideFilters': 'Hide Filters',
   'forecastView.showFilters': 'Show Filters',
   'forecastView.dateRange': 'Date Range',
@@ -579,6 +580,8 @@ export const en = {
 
   // ---- Forecast snapshots ----
   'forecastSnapshots.title': 'Snapshots',
+  'forecastSnapshots.pageTitle': 'Forecast snapshots',
+  'forecastSnapshots.backToForecast': 'Back to forecast',
   'forecastSnapshots.subtitle': 'frozen forecasts you can compare against the current state',
   'forecastSnapshots.nameLabel': 'Snapshot Name',
   'forecastSnapshots.namePlaceholder': 'e.g., End of the year',
